@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" data-theme="luigi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="A blog post by Md. Asheekujjaman." />
+    <meta name="theme-color" content="#111210" />
+    <title>Blog post — Md. Asheekujjaman</title>
+    <link rel="icon" type="image/jpeg" href="logo.jpg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="blog.css" />
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js"></script>
+    <script src="script.js" defer></script>
+    <script src="posts.js"></script>
+    <script src="post.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="wordmark" href="index.html" aria-label="Md. Asheekujjaman, home">
+        <img class="wordmark-mark" src="logo.jpg" alt="" aria-hidden="true" />
+        <span>Asheekujjaman<span class="wordmark-period">.</span></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-navigation">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8h16M4 16h16" /></svg>
+      </button>
+      <nav class="navigation" id="primary-navigation" aria-label="Main navigation">
+        <a href="index.html#about">About</a><a href="index.html#work">Work</a><a href="index.html#toolkit">Toolkit</a><a href="blog.html" aria-current="page">Blog</a>
+        <div class="theme-switcher">
+          <button class="theme-toggle" type="button" aria-expanded="false" aria-controls="theme-options">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.2a1.8 1.8 0 0 0 1.4-3c-.7-.8-.1-2 1-2h1.1A4.3 4.3 0 0 0 21 11.7C21 6.9 17 3 12 3Z" /><circle cx="7.5" cy="11" r="1" /><circle cx="10" cy="7.5" r="1" /><circle cx="14" cy="7.5" r="1" /></svg>
+            <span>Theme</span><span class="theme-current">Luigi</span>
+          </button>
+          <div class="theme-options" id="theme-options" role="group" aria-label="Choose a color theme" hidden>
+            <button class="theme-option" type="button" data-theme="ocean" aria-pressed="false"><span class="theme-swatch swatch-ocean" aria-hidden="true"></span><span>Ocean Blue</span></button>
+            <button class="theme-option" type="button" data-theme="marple" aria-pressed="false"><span class="theme-swatch swatch-marple" aria-hidden="true"></span><span>Marple</span></button>
+            <button class="theme-option" type="button" data-theme="viola" aria-pressed="false"><span class="theme-swatch swatch-viola" aria-hidden="true"></span><span>Viola</span></button>
+            <button class="theme-option" type="button" data-theme="sicily" aria-pressed="false"><span class="theme-swatch swatch-sicily" aria-hidden="true"></span><span>Sicily</span></button>
+            <button class="theme-option" type="button" data-theme="luigi" aria-pressed="true"><span class="theme-swatch swatch-luigi" aria-hidden="true"></span><span>Luigi</span></button>
+          </div>
+        </div>
+        <a class="nav-contact" href="index.html#contact">Let’s talk</a>
+      </nav>
+    </header>
+    <main class="blog-main" id="main">
+      <article class="post-layout" id="post-content" aria-live="polite">
+        <a class="post-back" href="blog.html">← Back to all posts</a>
+        <p class="blog-status" id="post-status" role="status">Loading post…</p>
+        <div id="post-article" hidden>
+          <p class="post-meta"><span id="post-category"></span><span id="post-date"></span></p>
+          <h1 class="post-title" id="post-title"></h1>
+          <p class="post-lede" id="post-excerpt"></p>
+          <div class="post-body" id="post-body"></div>
+          <a class="post-source-link" id="post-source" target="_blank" rel="noreferrer">Open original source ↗</a>
+        </div>
+      </article>
+    </main>
+    <footer class="site-footer section-wrap">
+      <a class="wordmark" href="index.html" aria-label="Md. Asheekujjaman, home">
+        <img class="wordmark-mark" src="logo.jpg" alt="" aria-hidden="true" />
+        <span>Asheekujjaman<span class="wordmark-period">.</span></span>
+      </a>
+      <p>IT SYSTEMS. NETWORKS. SUPPORT.</p>
+      <div class="social-links"><a href="https://www.linkedin.com/in/mdasheekujjaman" target="_blank" rel="noreferrer" aria-label="LinkedIn">in</a><a href="mailto:ashik156422@gmail.com" aria-label="Email">@</a></div>
+      <span class="copyright">© <span id="current-year">2026</span> MD. ASHEEKUJJAMAN</span>
+    </footer>
+  </body>
+</html>
