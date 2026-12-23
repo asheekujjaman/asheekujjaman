@@ -16,6 +16,9 @@ window.PORTFOLIO_POSTS = [
     url: "https://webkul.com/blog/what-is-smtp-and-working-of-the-smtp/",
     category: "Mail Server",
       title: "SMTP and its working",
-
+  },
+  {
+    url: "https://github.com/asheekujjaman/WindowsServer/blob/main/active_directory_dc_migration_guide_hm_local.md",
+    category: "Windows Server",
   },
 ];
