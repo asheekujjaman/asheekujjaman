@@ -85,20 +85,6 @@ I'm **Md. Asheekujjaman**, an **Assistant System Engineer** at **Square Informat
 ![Zabbix](https://img.shields.io/badge/Zabbix-181a17?style=flat-square&logo=zabbix&logoColor=D40000)
 ![LibreNMS](https://img.shields.io/badge/LibreNMS_%C2%B7_Netdisco-181a17?style=flat-square&logo=grafana&logoColor=F46800)
 
----
-
-### 💼 Career Timeline
-
-| Tenure | Role & Organization | Core Responsibilities |
-| :--- | :--- | :--- |
-| **Apr 2026 — Present** | **Assistant System Engineer**<br/>*Square Informatix Ltd.* | Administer Active Directory, GPO, Exchange & DFS; deploy SCCM for OS deployment and patching; support enterprise network rollouts & infrastructure operations. |
-| **Nov 2022 — Mar 2026** | **IT Support Engineer**<br/>*Services and Solutions International Ltd. (SSIL)* | Managed endpoints, LAN/WAN networks, Google Workspace, Outlook, corporate websites & domains, and backup/disaster-recovery workflows. |
-| **Jul 2022 — Nov 2022** | **IT Support Engineer**<br/>*TechVen Properties Limited* | Maintained workplace hardware & network infrastructure, cPanel/email hosting, CCTV surveillance, and biometric attendance systems. |
-| **Sep 2021 — Jul 2022** | **Assistant Administrator**<br/>*Freedom Online* | Supported ISP core/access routing (**BGP, OSPF, VPN, NAT**) and proactive network monitoring using **Zabbix, LibreNMS, and Netdisco**. |
-| **Aug 2020 — Jul 2021** | **Junior Supervisor (Support Engineer)**<br/>*Millennium Computer & Networking* | Configured routers & switches for reliable LAN/WAN connectivity and delivered structured remote technical troubleshooting. |
-
----
-
 ### 📚 Featured Implementation Guides
 
 Practical step-by-step infrastructure guides available on my [**Blog**](https://asheekujjaman.github.io/asheekujjaman/blog.html) and public documentation repositories:
