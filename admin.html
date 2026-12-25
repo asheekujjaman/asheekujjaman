@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en" data-theme="luigi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#111210" />
+    <script>
+      try {
+        var savedTheme = localStorage.getItem("asheekujjaman-portfolio-theme");
+        if (/^(ocean|marple|viola|sicily|luigi)$/.test(savedTheme)) {
+          document.documentElement.dataset.theme = savedTheme;
+        }
+      } catch (error) {}
+    </script>
+    <title>Blog Admin — Md. Asheekujjaman</title>
+    <link rel="icon" type="image/jpeg" href="logo.jpg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="blog.css" />
+    <link rel="stylesheet" href="admin.css" />
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js"></script>
+    <script src="posts.js"></script>
+    <script src="admin-vault.js"></script>
+    <script src="script.js" defer></script>
+    <script src="admin.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="wordmark" href="index.html" aria-label="Md. Asheekujjaman, home">
+        <img class="wordmark-mark" src="logo.jpg" alt="" aria-hidden="true" />
+        <span>Asheekujjaman<span class="wordmark-period">.</span></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-navigation">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8h16M4 16h16" /></svg>
+      </button>
+      <nav class="navigation" id="primary-navigation" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="blog.html">Blog</a>
+        <a href="admin.html" aria-current="page">Admin</a>
+        <div class="theme-switcher">
+          <button class="theme-toggle" type="button" aria-expanded="false" aria-controls="theme-options">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.2a1.8 1.8 0 0 0 1.4-3c-.7-.8-.1-2 1-2h1.1A4.3 4.3 0 0 0 21 11.7C21 6.9 17 3 12 3Z" /><circle cx="7.5" cy="11" r="1" /><circle cx="10" cy="7.5" r="1" /><circle cx="14" cy="7.5" r="1" /></svg>
+            <span>Theme</span><span class="theme-current">Luigi</span>
+          </button>
+          <div class="theme-options" id="theme-options" role="group" aria-label="Choose a color theme" hidden>
+            <button class="theme-option" type="button" data-theme="ocean" aria-pressed="false"><span class="theme-swatch swatch-ocean" aria-hidden="true"></span><span>Ocean Blue</span></button>
+            <button class="theme-option" type="button" data-theme="marple" aria-pressed="false"><span class="theme-swatch swatch-marple" aria-hidden="true"></span><span>Marple</span></button>
+            <button class="theme-option" type="button" data-theme="viola" aria-pressed="false"><span class="theme-swatch swatch-viola" aria-hidden="true"></span><span>Viola</span></button>
+            <button class="theme-option" type="button" data-theme="sicily" aria-pressed="false"><span class="theme-swatch swatch-sicily" aria-hidden="true"></span><span>Sicily</span></button>
+            <button class="theme-option" type="button" data-theme="luigi" aria-pressed="true"><span class="theme-swatch swatch-luigi" aria-hidden="true"></span><span>Luigi</span></button>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="admin-main section-wrap" id="main">
+      <!-- ============ First-Time Setup (Only shown when no encrypted login exists yet) ============ -->
+      <section class="admin-login" id="setup-view" aria-labelledby="setup-title" hidden>
+        <div class="admin-card login-card">
+          <p class="section-label"><span>✳</span> FIRST-TIME ADMIN SETUP</p>
+          <h1 id="setup-title">Set your <span>login.</span></h1>
+          <p class="admin-muted">
+            Choose the <strong>Email</strong> and a separate <strong>Password</strong> you want to sign in with.
+            They will be encrypted with <strong>AES-256</strong> into <code>admin-vault.js</code>—neither your email
+            nor your password will be visible in the code.
+          </p>
+
+          <form class="admin-form" id="setup-form" novalidate>
+            <div class="field">
+              <label for="setup-email">Your email <b class="required" aria-hidden="true">*</b></label>
+              <input id="setup-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+            </div>
+
+            <div class="field">
+              <label for="setup-password">Create admin password <b class="required" aria-hidden="true">*</b></label>
+              <div class="input-with-action">
+                <input id="setup-password" name="password" type="password" autocomplete="new-password" placeholder="At least 8 characters" required />
+                <button class="input-action" type="button" data-toggle-password="setup-password" aria-label="Show password">Show</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="setup-confirm">Confirm password <b class="required" aria-hidden="true">*</b></label>
+              <input id="setup-confirm" name="confirm" type="password" autocomplete="new-password" placeholder="Re-enter password" required />
+            </div>
+
+            <p class="form-message" id="setup-message" role="alert" hidden></p>
+
+            <button class="button button-primary button-block" type="submit" id="setup-button">
+              <span>Save encrypted login</span>
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 10h11m-4.5-4.5L15.5 10 11 14.5" /></svg>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ============ Email & Password Sign In ============ -->
+      <section class="admin-login" id="login-view" aria-labelledby="login-title" hidden>
+        <div class="admin-card login-card">
+          <p class="section-label"><span>✳</span> BLOG ADMIN</p>
+          <h1 id="login-title">Welcome <span>back.</span></h1>
+          <p class="admin-muted">
+            Sign in with your admin email and password to create, update, or remove blog posts.
+          </p>
+
+          <form class="admin-form" id="login-form" novalidate>
+            <div class="field">
+              <label for="login-email">Email</label>
+              <input id="login-email" name="email" type="email" autocomplete="username" placeholder="you@example.com" required />
+            </div>
+
+            <div class="field">
+              <label for="login-password">Password</label>
+              <div class="input-with-action">
+                <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required />
+                <button class="input-action" type="button" data-toggle-password="login-password" aria-label="Show password">Show</button>
+              </div>
+            </div>
+
+            <label class="checkbox">
+              <input type="checkbox" id="remember-input" />
+              <span>Keep me signed in on this browser</span>
+            </label>
+
+            <p class="form-message" id="login-message" role="alert" hidden></p>
+
+            <button class="button button-primary button-block" type="submit" id="login-button">
+              <span>Sign in</span>
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 10h11m-4.5-4.5L15.5 10 11 14.5" /></svg>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ============ Dashboard ============ -->
+      <section class="admin-dashboard" id="dashboard-view" hidden aria-label="Blog admin dashboard">
+        <div class="admin-topbar">
+          <div class="admin-user">
+            <div class="admin-avatar-badge" id="user-initial" aria-hidden="true">A</div>
+            <div>
+              <p class="admin-user-name" id="user-name">Signed in</p>
+              <p class="admin-muted small" id="storage-status">Changes save directly to posts.js</p>
+            </div>
+          </div>
+          <div class="admin-topbar-actions">
+            <a class="button-ghost" href="blog.html" target="_blank" rel="noreferrer">View blog ↗</a>
+            <button class="button-ghost" type="button" id="credentials-button">Login settings</button>
+            <button class="button-ghost" type="button" id="signout-button">Sign out</button>
+          </div>
+        </div>
+
+        <!-- Collapsible Change Email / Password Card -->
+        <div class="admin-card credentials-panel" id="credentials-panel" hidden>
+          <div class="editor-head">
+            <div>
+              <p class="eyebrow-small">SECURITY</p>
+              <h2>Update admin email or password</h2>
+            </div>
+            <button class="button-ghost" type="button" id="close-credentials">Close</button>
+          </div>
+          <form class="admin-form" id="credentials-form" novalidate>
+            <div class="field-row">
+              <div class="field">
+                <label for="cred-email">Admin email <b class="required" aria-hidden="true">*</b></label>
+                <input id="cred-email" type="email" autocomplete="email" required />
+              </div>
+              <div class="field">
+                <label for="cred-current">Current password <b class="required" aria-hidden="true">*</b></label>
+                <input id="cred-current" type="password" autocomplete="current-password" required />
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="cred-new">New password <b class="required" aria-hidden="true">*</b></label>
+                <input id="cred-new" type="password" autocomplete="new-password" placeholder="At least 8 characters" required />
+              </div>
+              <div class="field">
+                <label for="cred-confirm">Confirm new password <b class="required" aria-hidden="true">*</b></label>
+                <input id="cred-confirm" type="password" autocomplete="new-password" placeholder="Re-enter new password" required />
+              </div>
+            </div>
+            <p class="form-message" id="credentials-message" role="alert" hidden></p>
+            <div class="form-actions">
+              <button class="button button-primary" type="submit" id="cred-save-button">
+                <span>Encrypt &amp; save new login</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <p class="form-message" id="dashboard-message" role="status" aria-live="polite" hidden></p>
+
+        <div class="admin-layout">
+          <!-- Post list -->
+          <aside class="admin-card admin-sidebar" aria-labelledby="posts-heading">
+            <div class="sidebar-head">
+              <h2 id="posts-heading">Posts <span class="count" id="post-count">0</span></h2>
+            </div>
+            <button class="button button-primary button-block" type="button" id="new-post-button">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4.5v11M4.5 10h11" /></svg>
+              New post
+            </button>
+            <input class="search-input" type="search" id="post-search" placeholder="Search posts…" aria-label="Search posts" />
+            <ul class="post-list" id="post-list" aria-label="Existing posts"></ul>
+          </aside>
+
+          <!-- Editor -->
+          <section class="admin-card admin-editor" aria-labelledby="editor-heading">
+            <div class="editor-head">
+              <div>
+                <p class="eyebrow-small" id="editor-eyebrow">NEW POST</p>
+                <h2 id="editor-heading">Write a new post</h2>
+              </div>
+              <span class="unsaved-badge" id="unsaved-badge" hidden>Unsaved changes</span>
+            </div>
+
+            <form class="admin-form" id="post-form" novalidate>
+              <fieldset class="field">
+                <legend>Post type</legend>
+                <div class="segmented" role="radiogroup">
+                  <label><input type="radio" name="mode" value="write" checked /><span>✍ Write a post</span></label>
+                  <label><input type="radio" name="mode" value="link" /><span>🔗 Link to file or webpage</span></label>
+                </div>
+              </fieldset>
+
+              <div class="field">
+                <label for="title-input">Title <b class="required" aria-hidden="true">*</b></label>
+                <input id="title-input" name="title" type="text" maxlength="160" required placeholder="e.g. Setting up a Windows Server failover cluster" />
+              </div>
+
+              <div class="field-row field-row-3">
+                <div class="field">
+                  <label for="category-input">Category <b class="required" aria-hidden="true">*</b></label>
+                  <input id="category-input" name="category" type="text" list="category-list" maxlength="60" required placeholder="e.g. Networking" />
+                  <datalist id="category-list"></datalist>
+                </div>
+                <div class="field">
+                  <label for="date-input">Date</label>
+                  <input id="date-input" name="date" type="date" />
+                </div>
+                <div class="field">
+                  <label for="status-input">Visibility</label>
+                  <select id="status-input" name="status">
+                    <option value="published">Published</option>
+                    <option value="draft">Draft (hidden)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="excerpt-input">Short description <span class="hint">(shown on the blog card)</span></label>
+                <textarea id="excerpt-input" name="excerpt" rows="2" maxlength="280" placeholder="One or two sentences that summarise the post."></textarea>
+                <span class="char-count" id="excerpt-count">0 / 280</span>
+              </div>
+
+              <div class="field">
+                <label for="cover-input">Cover image URL <span class="hint">(optional)</span></label>
+                <input id="cover-input" name="coverImage" type="url" placeholder="https://…/image.jpg" />
+              </div>
+
+              <!-- Write mode -->
+              <div class="mode-panel" data-mode-panel="write">
+                <div class="field">
+                  <label for="slug-input">Post URL slug</label>
+                  <div class="slug-input">
+                    <span class="slug-prefix">post.html?post=</span>
+                    <input id="slug-input" name="slug" type="text" pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="80" spellcheck="false" placeholder="my-new-post" />
+                  </div>
+                  <span class="hint" id="slug-hint">Lowercase letters, numbers and dashes. Created automatically from the title.</span>
+                </div>
+
+                <div class="field">
+                  <div class="editor-label-row">
+                    <label for="content-input">Content <b class="required" aria-hidden="true">*</b> <span class="hint">(Markdown)</span></label>
+                    <div class="tabs" role="tablist" aria-label="Editor view">
+                      <button type="button" role="tab" class="tab" id="tab-write" aria-selected="true" aria-controls="content-input">Write</button>
+                      <button type="button" role="tab" class="tab" id="tab-preview" aria-selected="false" aria-controls="content-preview">Preview</button>
+                    </div>
+                  </div>
+                  <div class="editor-shell">
+                    <div class="md-toolbar" id="md-toolbar" role="toolbar" aria-label="Formatting">
+                      <button type="button" data-md="h2" title="Heading">H2</button>
+                      <button type="button" data-md="h3" title="Subheading">H3</button>
+                      <button type="button" data-md="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+                      <button type="button" data-md="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+                      <span class="md-sep" aria-hidden="true"></span>
+                      <button type="button" data-md="ul" title="Bulleted list">• List</button>
+                      <button type="button" data-md="ol" title="Numbered list">1. List</button>
+                      <button type="button" data-md="quote" title="Quote">❝</button>
+                      <span class="md-sep" aria-hidden="true"></span>
+                      <button type="button" data-md="code" title="Inline code">&lt;/&gt;</button>
+                      <button type="button" data-md="codeblock" title="Code block">{ }</button>
+                      <button type="button" data-md="link" title="Link">Link</button>
+                      <button type="button" data-md="image" title="Image">Image</button>
+                      <button type="button" data-md="table" title="Table">Table</button>
+                    </div>
+                    <textarea id="content-input" name="content" rows="18" spellcheck="true" placeholder="Start writing… Use the toolbar or Markdown, e.g. ## Heading, **bold**, - list, ```code```."></textarea>
+                    <div class="post-body content-preview" id="content-preview" role="tabpanel" aria-labelledby="tab-preview" hidden></div>
+                  </div>
+                  <span class="hint" id="content-stats">0 words · 1 min read</span>
+                </div>
+              </div>
+
+              <!-- Link mode -->
+              <div class="mode-panel" data-mode-panel="link" hidden>
+                <div class="field">
+                  <label for="url-input">Link URL <b class="required" aria-hidden="true">*</b></label>
+                  <input id="url-input" name="url" type="url" placeholder="https://github.com/you/repo/blob/main/guide.md  or  https://example.com/article" />
+                  <span class="hint">A public GitHub <code>.md</code> / <code>.txt</code> link opens on your site. Any other webpage opens in a new tab.</span>
+                </div>
+                <div id="import-md-wrap" hidden>
+                  <button class="button-ghost" type="button" id="import-md-button">
+                    Import GitHub file text into editor to edit directly
+                  </button>
+                </div>
+              </div>
+
+              <p class="form-message" id="form-message" role="alert" hidden></p>
+
+              <div class="form-actions">
+                <button class="button-ghost button-danger" type="button" id="delete-button" hidden>Remove post</button>
+                <button class="button-ghost" type="button" id="reset-button">Clear form</button>
+                <button class="button button-primary" type="submit" id="save-button">
+                  <span id="save-label">Publish post</span>
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 10h11m-4.5-4.5L15.5 10 11 14.5" /></svg>
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer section-wrap">
+      <a class="wordmark" href="index.html" aria-label="Md. Asheekujjaman, home">
+        <img class="wordmark-mark" src="logo.jpg" alt="" aria-hidden="true" />
+        <span>Asheekujjaman<span class="wordmark-period">.</span></span>
+      </a>
+      <p>BLOG ADMIN</p>
+      <div class="social-links"></div>
+      <span class="copyright">© <span id="current-year">2026</span> MD. ASHEEKUJJAMAN</span>
+    </footer>
+  </body>
+</html>

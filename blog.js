@@ -1,7 +1,9 @@
 const statusElement = document.querySelector("#blog-status");
 const postGrid = document.querySelector("#post-grid");
 const categoryFilter = document.querySelector("#category-filter");
-const postSources = Array.isArray(window.PORTFOLIO_POSTS) ? window.PORTFOLIO_POSTS : [];
+const postSources = (Array.isArray(window.PORTFOLIO_POSTS) ? window.PORTFOLIO_POSTS : []).filter(
+  (post) => post && !post.draft
+);
 let loadedPosts = [];
 
 categoryFilter.addEventListener("change", renderPosts);
@@ -16,6 +18,9 @@ if (!window.DOMPurify || !window.marked || typeof window.marked.parse !== "funct
 
 async function loadPosts() {
   statusElement.textContent = "Loading posts…";
+  postGrid.replaceChildren(
+    ...Array.from({ length: Math.min(postSources.length, 3) }, createSkeletonCard)
+  );
   const results = await Promise.all(postSources.map(loadPostSummary));
   loadedPosts = results.filter(Boolean);
   const categories = [...new Set(loadedPosts.map((post) => post.category))]
@@ -42,6 +47,16 @@ async function loadPostSummary(source) {
   try {
     const type = getPostType(source);
     const category = getCategory(source);
+    if (type === "inline") {
+      const html = renderMarkdown(source.content);
+      return {
+        ...source,
+        ...readMarkdownDetails(html, source),
+        id: source.id || "post",
+        type,
+        category,
+      };
+    }
     if (type === "webpage") {
       const url = normalizeWebpageUrl(source.url);
       return {
@@ -111,9 +126,26 @@ function renderPosts() {
   postGrid.replaceChildren(...visiblePosts.map(createPostCard));
 }
 
-function createPostCard(post) {
+function createSkeletonCard() {
+  const card = document.createElement("div");
+  card.className = "post-card is-skeleton";
+  card.setAttribute("aria-hidden", "true");
+  card.innerHTML = `
+    <div class="skeleton-block"></div>
+    <div class="post-card-content">
+      <div class="skeleton-line is-chip"></div>
+      <div class="skeleton-line is-title"></div>
+      <div class="skeleton-line is-title is-short"></div>
+      <div class="skeleton-line"></div>
+      <div class="skeleton-line is-short"></div>
+    </div>`;
+  return card;
+}
+
+function createPostCard(post, index = 0) {
   const card = document.createElement("article");
   card.className = "post-card";
+  card.style.setProperty("--i", String(Math.min(index, 8)));
   const imageUrl = post.coverImage || post.firstImage;
   if (isSafeHttpUrl(imageUrl)) {
     const image = document.createElement("img");
@@ -126,9 +158,18 @@ function createPostCard(post) {
 
   const content = document.createElement("div");
   content.className = "post-card-content";
+  const meta = document.createElement("div");
+  meta.className = "post-card-meta";
   const category = document.createElement("span");
   category.className = "post-category";
   category.textContent = post.category;
+  meta.append(category);
+  if (post.date) {
+    const date = document.createElement("span");
+    date.className = "post-date";
+    date.textContent = post.date;
+    meta.append(date);
+  }
 
   const title = document.createElement("h2");
   title.textContent = post.title;
@@ -142,6 +183,9 @@ function createPostCard(post) {
     link.target = "_blank";
     link.rel = "noreferrer";
     link.append(document.createTextNode("Open webpage "));
+  } else if (post.type === "inline") {
+    link.href = `post.html?post=${encodeURIComponent(post.id)}`;
+    link.append(document.createTextNode("Read post "));
   } else {
     link.href = `post.html?source=${encodeURIComponent(post.url)}`;
     link.append(document.createTextNode("Read post "));
@@ -151,23 +195,27 @@ function createPostCard(post) {
   arrow.textContent = "↗";
   link.append(arrow);
 
-  content.append(category, title, excerpt, link);
+  content.append(meta, title, excerpt, link);
   card.append(content);
   return card;
 }
 
 function renderMarkdown(markdown, rawUrl) {
-  return DOMPurify.sanitize(window.marked.parse(markdown, {
-    gfm: true,
-    baseUrl: new URL(".", rawUrl).href,
-  }), { USE_PROFILES: { html: true } });
+  const options = { gfm: true };
+  if (rawUrl) {
+    options.baseUrl = new URL(".", rawUrl).href;
+  }
+  return DOMPurify.sanitize(window.marked.parse(markdown, options), {
+    USE_PROFILES: { html: true },
+  });
 }
 
 function readMarkdownDetails(html, source) {
   const parsed = document.createElement("div");
   parsed.innerHTML = html;
   const heading = parsed.querySelector("h1, h2");
-  const title = source.title || (heading && heading.textContent.trim()) || getFileTitle(source.url);
+  const fallbackTitle = source.url ? getFileTitle(source.url) : source.id || "Untitled post";
+  const title = source.title || (heading && heading.textContent.trim()) || fallbackTitle;
   if (
     heading
     && heading === parsed.firstElementChild
@@ -188,6 +236,9 @@ function readMarkdownDetails(html, source) {
 }
 
 function getPostType(source) {
+  if (typeof source.content === "string") {
+    return "inline";
+  }
   if (source.type === "webpage" || source.type === "link") {
     return "webpage";
   }

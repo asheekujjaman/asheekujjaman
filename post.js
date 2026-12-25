@@ -1,10 +1,21 @@
 const statusElement = document.querySelector("#post-status");
 const articleElement = document.querySelector("#post-article");
-const sourceUrl = new URLSearchParams(window.location.search).get("source");
-const postSources = Array.isArray(window.PORTFOLIO_POSTS) ? window.PORTFOLIO_POSTS : [];
+const searchParams = new URLSearchParams(window.location.search);
+const postId = searchParams.get("post");
+const sourceUrl = searchParams.get("source");
+const postSources = (Array.isArray(window.PORTFOLIO_POSTS) ? window.PORTFOLIO_POSTS : []).filter(
+  (post) => post && !post.draft
+);
 
 if (!window.DOMPurify || !window.marked || typeof window.marked.parse !== "function") {
   statusElement.textContent = "The blog viewer could not load. Check your internet connection and reload.";
+} else if (postId) {
+  const inlinePost = postSources.find((post) => post.id === postId && typeof post.content === "string");
+  if (!inlinePost) {
+    statusElement.textContent = "This post is not in the blog list.";
+  } else {
+    renderInlinePost(inlinePost);
+  }
 } else if (!sourceUrl) {
   statusElement.textContent = "This post link is incomplete. Return to the blog and choose a post.";
 } else {
@@ -16,6 +27,48 @@ if (!window.DOMPurify || !window.marked || typeof window.marked.parse !== "funct
   } else {
     loadPost(source);
   }
+}
+
+function renderInlinePost(source) {
+  const html = DOMPurify.sanitize(window.marked.parse(source.content || "", { gfm: true }), {
+    USE_PROFILES: { html: true },
+  });
+  const parsed = document.createElement("div");
+  parsed.innerHTML = html;
+  const heading = parsed.querySelector("h1, h2");
+  const headingTitle = heading && heading.textContent.trim();
+  const postTitle = source.title || headingTitle || source.id || "Untitled post";
+  if (
+    heading &&
+    heading === parsed.firstElementChild &&
+    (headingTitle === postTitle || heading.tagName === "H1")
+  ) {
+    heading.remove();
+  }
+  const postExcerpt = source.excerpt || "";
+  const excerptEl = document.querySelector("#post-excerpt");
+  excerptEl.textContent = postExcerpt;
+  excerptEl.hidden = !postExcerpt;
+
+  document.querySelector("#post-body").innerHTML = DOMPurify.sanitize(parsed.innerHTML, {
+    USE_PROFILES: { html: true },
+  });
+  document.querySelector("#post-title").textContent = postTitle;
+  document.querySelector("#post-category").textContent = getCategory(source);
+  document.querySelector("#post-date").textContent = source.date || "";
+  document.title = `${postTitle} — Md. Asheekujjaman`;
+  document.querySelector('meta[name="description"]').content = postExcerpt || postTitle;
+
+  const sourceLink = document.querySelector("#post-source");
+  if (source.url) {
+    sourceLink.href = source.url;
+    sourceLink.hidden = false;
+  } else {
+    sourceLink.hidden = true;
+  }
+
+  statusElement.textContent = "";
+  articleElement.hidden = false;
 }
 
 async function loadPost(source) {

@@ -50,9 +50,44 @@
 
 .blog-filter {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 14px;
   margin-bottom: 26px;
+}
+
+.blog-admin-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  padding: 8px 14px;
+  color: var(--muted);
+  font-size: 13px;
+  transition: border-color 200ms ease, color 200ms ease, background 200ms ease;
+}
+
+.blog-admin-link:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.blog-admin-link svg {
+  width: 14px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.post-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
 }
 
 .blog-filter label {
@@ -318,5 +353,141 @@
 
   .post-card:hover {
     transform: none;
+  }
+}
+
+
+/* ==========================================================================
+   Blog motion & polish
+   ========================================================================== */
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.post-card {
+  position: relative;
+  animation: card-in 650ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 90ms);
+  transition: transform 260ms ease, border-color 260ms ease, box-shadow 300ms ease;
+}
+
+.post-card:hover {
+  box-shadow: 0 22px 48px -24px rgba(var(--accent-rgb), 0.45);
+}
+
+.post-card-image {
+  transition: transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.post-card:hover .post-card-image {
+  transform: scale(1.05);
+}
+
+.post-card h2 {
+  transition: color 250ms ease;
+}
+
+.post-card:hover h2 {
+  color: var(--accent);
+}
+
+.post-read-link span {
+  display: inline-block;
+  transition: transform 250ms ease;
+}
+
+.post-read-link:hover span,
+.post-card:hover .post-read-link span {
+  transform: translate(3px, -3px);
+}
+
+/* Stretch the read link over the whole card so the card is clickable */
+.post-read-link::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+}
+
+.blog-filter select {
+  transition: border-color 200ms ease, background 200ms ease;
+}
+
+.blog-filter select:hover {
+  border-color: rgba(var(--accent-rgb), 0.55);
+}
+
+/* Loading skeletons */
+.post-card.is-skeleton {
+  pointer-events: none;
+}
+
+.skeleton-block,
+.skeleton-line {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(255, 255, 255, 0.1) 50%,
+    rgba(255, 255, 255, 0.04) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton 1.4s linear infinite;
+}
+
+.skeleton-block {
+  aspect-ratio: 16 / 9;
+}
+
+.skeleton-line {
+  height: 13px;
+  margin-top: 12px;
+  border-radius: 3px;
+}
+
+.skeleton-line.is-chip {
+  width: 90px;
+  height: 20px;
+  margin-top: 0;
+  border-radius: 20px;
+}
+
+.skeleton-line.is-title {
+  height: 26px;
+  margin-top: 16px;
+}
+
+.skeleton-line.is-short {
+  width: 60%;
+}
+
+/* Post page */
+#post-article:not([hidden]) {
+  animation: rise 800ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+.post-back {
+  transition: color 200ms ease, transform 250ms ease;
+}
+
+.post-back:hover {
+  transform: translateX(-4px);
+}
+
+.post-body img {
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-block,
+  .skeleton-line {
+    animation: none;
   }
 }

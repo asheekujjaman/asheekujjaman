@@ -8,6 +8,14 @@
       content="The portfolio of Md. Asheekujjaman, an Assistant System Engineer specializing in IT support, systems administration, and enterprise networking."
     />
     <meta name="theme-color" content="#111210" />
+    <script>
+      try {
+        var savedTheme = localStorage.getItem("asheekujjaman-portfolio-theme");
+        if (/^(ocean|marple|viola|sicily|luigi)$/.test(savedTheme)) {
+          document.documentElement.dataset.theme = savedTheme;
+        }
+      } catch (error) {}
+    </script>
     <title>Md. Asheekujjaman — IT Systems &amp; Network Engineer</title>
     <link rel="icon" type="image/jpeg" href="logo.jpg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
