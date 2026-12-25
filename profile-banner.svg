@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 350" width="100%" role="img" aria-labelledby="banner-title banner-desc">
+  <title id="banner-title">Md. Asheekujjaman — IT Systems &amp; Network Engineer</title>
+  <desc id="banner-desc">Assistant System Engineer at Square Informatix Ltd. with 6+ years of experience in Windows Server, Active Directory, Azure, Cisco, MikroTik, and enterprise infrastructure.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f1210" />
+      <stop offset="55%" stop-color="#161a15" />
+      <stop offset="100%" stop-color="#0d1721" />
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#d3f36b" />
+      <stop offset="50%" stop-color="#f1e4a6" />
+      <stop offset="100%" stop-color="#4bc5e4" />
+    </linearGradient>
+    <linearGradient id="borderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d3f36b" stop-opacity="0.45" />
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#4bc5e4" stop-opacity="0.35" />
+    </linearGradient>
+    <radialGradient id="glowLime" cx="78%" cy="26%" r="46%">
+      <stop offset="0%" stop-color="#d3f36b" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#d3f36b" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glowCyan" cx="92%" cy="82%" r="38%">
+      <stop offset="0%" stop-color="#4bc5e4" stop-opacity="0.15" />
+      <stop offset="100%" stop-color="#4bc5e4" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#ffffff" stroke-opacity="0.035" stroke-width="1" />
+    </pattern>
+    <style>
+      .eyebrow { font: 600 11.5px 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace; letter-spacing: 2.2px; fill: #b4b7ad; }
+      .name { font: 700 50px 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif; letter-spacing: -1.4px; fill: #f4f3ec; }
+      .tagline { font: italic 600 26px Georgia, 'Playfair Display', 'Times New Roman', serif; fill: url(#accentGrad); }
+      .role { font: 400 16.5px 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif; fill: #a7aaa0; }
+      .role-strong { font-weight: 600; fill: #ecebe4; }
+      .chip-bg { fill: #1b1f1a; stroke: #ffffff; stroke-opacity: 0.12; stroke-width: 1; }
+      .chip-num { font: 700 13px 'JetBrains Mono', Consolas, monospace; fill: #d3f36b; }
+      .chip-txt { font: 600 11px 'JetBrains Mono', Consolas, monospace; letter-spacing: 1.1px; fill: #d9dad2; }
+      .node-label { font: 600 10px 'JetBrains Mono', Consolas, monospace; letter-spacing: 1px; fill: #9fa49a; }
+      .pulse-dot { animation: pulse 2.4s ease-in-out infinite; transform-origin: 68px 57px; }
+      .flow-line { stroke-dasharray: 6 10; animation: dash 14s linear infinite; }
+      .float-slow { animation: floatY 6s ease-in-out infinite; }
+      @keyframes pulse {
+        0%, 100% { opacity: 1; r: 4.5px; }
+        50% { opacity: 0.45; r: 7px; }
+      }
+      @keyframes dash {
+        to { stroke-dashoffset: -160; }
+      }
+      @keyframes floatY {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-6px); }
+      }
+    </style>
+  </defs>
+
+  <!-- Card Background -->
+  <rect x="1" y="1" width="1198" height="348" rx="18" fill="url(#bg)" />
+  <rect x="1" y="1" width="1198" height="348" rx="18" fill="url(#grid)" />
+  <rect x="1" y="1" width="1198" height="348" rx="18" fill="url(#glowLime)" />
+  <rect x="1" y="1" width="1198" height="348" rx="18" fill="url(#glowCyan)" />
+  <rect x="1" y="1" width="1198" height="348" rx="18" fill="none" stroke="url(#borderGrad)" stroke-width="1.5" />
+
+  <!-- Decorative Enterprise Network Topology Diagram (Right Side) -->
+  <g opacity="0.92">
+    <!-- Static backbone links -->
+    <path d="M 820 88 L 965 66 L 1110 118 L 1068 242 L 910 256 L 820 175 Z" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1.2" />
+    <path d="M 820 88 L 975 162 L 1110 118 M 965 66 L 975 162 L 1068 242 M 820 175 L 975 162 L 910 256" fill="none" stroke="#d3f36b" stroke-opacity="0.18" stroke-width="1.2" />
+    <!-- Animated packet flow paths -->
+    <path class="flow-line" d="M 820 88 L 975 162 L 1110 118 L 1068 242 L 910 256" fill="none" stroke="#d3f36b" stroke-opacity="0.65" stroke-width="1.6" />
+    <path class="flow-line" d="M 965 66 L 975 162 L 820 175" fill="none" stroke="#4bc5e4" stroke-opacity="0.6" stroke-width="1.5" />
+
+    <!-- Central Core Node -->
+    <g class="float-slow">
+      <circle cx="975" cy="162" r="34" fill="#181d18" stroke="#d3f36b" stroke-opacity="0.65" stroke-width="1.6" />
+      <circle cx="975" cy="162" r="24" fill="#d3f36b" fill-opacity="0.1" />
+      <text x="975" y="159" text-anchor="middle" font-family="Consolas, monospace" font-weight="700" font-size="12" fill="#d3f36b">CORE</text>
+      <text x="975" y="173" text-anchor="middle" font-family="Consolas, monospace" font-size="9" fill="#cfd2c8">INFRA</text>
+    </g>
+
+    <!-- Satellite Infrastructure Nodes -->
+    <g>
+      <rect x="774" y="68" width="92" height="36" rx="8" fill="#161b18" stroke="#d3f36b" stroke-opacity="0.4" />
+      <circle cx="790" cy="86" r="3.5" fill="#d3f36b" />
+      <text x="802" y="90" class="node-label">AD / DNS</text>
+
+      <rect x="922" y="44" width="96" height="36" rx="8" fill="#161b18" stroke="#4bc5e4" stroke-opacity="0.45" />
+      <circle cx="938" cy="62" r="3.5" fill="#4bc5e4" />
+      <text x="950" y="66" class="node-label">AZURE</text>
+
+      <rect x="1062" y="98" width="98" height="36" rx="8" fill="#161b18" stroke="#d3f36b" stroke-opacity="0.4" />
+      <circle cx="1078" cy="116" r="3.5" fill="#d3f36b" />
+      <text x="1090" y="120" class="node-label">BGP/OSPF</text>
+
+      <rect x="768" y="158" width="102" height="36" rx="8" fill="#161b18" stroke="#f1e4a6" stroke-opacity="0.4" />
+      <circle cx="784" cy="176" r="3.5" fill="#f1e4a6" />
+      <text x="796" y="180" class="node-label">HYPER-V</text>
+
+      <rect x="858" y="240" width="106" height="36" rx="8" fill="#161b18" stroke="#d3f36b" stroke-opacity="0.4" />
+      <circle cx="874" cy="258" r="3.5" fill="#d3f36b" />
+      <text x="886" y="262" class="node-label">SCCM/DFS</text>
+
+      <rect x="1016" y="226" width="112" height="36" rx="8" fill="#161b18" stroke="#4bc5e4" stroke-opacity="0.45" />
+      <circle cx="1032" cy="244" r="3.5" fill="#4bc5e4" />
+      <text x="1044" y="248" class="node-label">FORTIGATE</text>
+    </g>
+  </g>
+
+  <!-- Left Copy Content -->
+  <g>
+    <!-- Eyebrow status pill -->
+    <circle cx="68" cy="57" r="8" fill="#d3f36b" fill-opacity="0.2" />
+    <circle class="pulse-dot" cx="68" cy="57" r="4.5" fill="#d3f36b" />
+    <text x="86" y="61" class="eyebrow">SYSTEMS · NETWORKING · HYBRID CLOUD · DHAKA, BD</text>
+
+    <!-- Main Name & Tagline -->
+    <text x="60" y="130" class="name">Md. Asheekujjaman<tspan fill="#d3f36b">.</tspan></text>
+    <text x="62" y="168" class="tagline">Keeping enterprise IT connected &amp; resilient.</text>
+
+    <!-- Role summary -->
+    <text x="62" y="210" class="role">
+      <tspan class="role-strong">Assistant System Engineer</tspan> at <tspan class="role-strong">Square Informatix Ltd.</tspan>
+    </text>
+    <text x="62" y="236" class="role">
+      Administering Windows Server, Active Directory, Exchange, SCCM, Azure &amp; Cisco/MikroTik networks.
+    </text>
+
+    <!-- Bottom Stat Pills -->
+    <g transform="translate(60, 272)">
+      <rect class="chip-bg" x="0" y="0" width="178" height="38" rx="8" />
+      <text x="16" y="24" class="chip-num">06+</text>
+      <text x="52" y="23.5" class="chip-txt">YEARS IN IT</text>
+
+      <rect class="chip-bg" x="192" y="0" width="218" height="38" rx="8" />
+      <text x="208" y="24" class="chip-num">AZ-800/801</text>
+      <text x="304" y="23.5" class="chip-txt">HYBRID ADMIN</text>
+
+      <rect class="chip-bg" x="424" y="0" width="244" height="38" rx="8" />
+      <text x="440" y="24" class="chip-num">CCNA · MTCNA</text>
+      <text x="556" y="23.5" class="chip-txt">NETWORKING</text>
+    </g>
+  </g>
+</svg>

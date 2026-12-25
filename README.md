@@ -1,81 +1,133 @@
-# Md. Asheekujjaman — IT Systems & Network Engineering
+<div align="center">
 
-A responsive portfolio for Md. Asheekujjaman, highlighting his experience in IT support, systems administration, and enterprise networking. It uses plain HTML, CSS, and JavaScript, with no build step or package install required.
+<a href="https://asheekujjaman.github.io/asheekujjaman/">
+  <img src="./profile-banner.svg" width="100%" alt="Md. Asheekujjaman — Assistant System Engineer | IT Systems & Network Engineering" />
+</a>
 
-## Update your details
+<br />
+<br />
 
-- Update the name, experience, skills, training, or contact email in `index.html` when needed.
-- The footer links point to your LinkedIn profile, email, and existing portfolio website.
-- The hero portrait is `profile.jpeg`; the header and footer avatar is `logo.jpg`.
-- Replace either image file to update its photo.
-- The network-line background texture is `network-texture.svg`.
-- Choose from five color themes using the header's **Theme** menu. Your choice is saved in this browser.
-- The **Blog** link opens the public blog. Add links to public GitHub Markdown files in `posts.js`; the site displays each file as a post.
+<a href="https://asheekujjaman.github.io/asheekujjaman/">
+  <img src="https://img.shields.io/badge/%F0%9F%8C%90_Live_Portfolio-asheekujjaman.github.io-d3f36b?style=for-the-badge&labelColor=161a15&color=d3f36b" alt="Live Portfolio" />
+</a>&nbsp;
+<a href="https://asheekujjaman.github.io/asheekujjaman/blog.html">
+  <img src="https://img.shields.io/badge/%E2%9C%8D%EF%B8%8F_Technical_Blog-Notes_%26_Guides-4bc5e4?style=for-the-badge&labelColor=161a15&color=4bc5e4" alt="Technical Blog" />
+</a>&nbsp;
+<a href="https://www.linkedin.com/in/mdasheekujjaman">
+  <img src="https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white&labelColor=161a15" alt="LinkedIn" />
+</a>&nbsp;
+<a href="mailto:ashik156422@gmail.com">
+  <img src="https://img.shields.io/badge/Email-ashik156422%40gmail.com-f1e4a6?style=for-the-badge&logo=gmail&logoColor=EA4335&labelColor=161a15" alt="Email" />
+</a>
 
-## Run locally
-
-Open `index.html` in a browser, or start a local static server from this folder, for example:
-
-```sh
-python -m http.server 8000
-```
-
-Then visit `http://localhost:8000`.
-
-## Blog Admin Panel (`admin.html`) — Email ও Password দিয়ে লগইন এবং ফর্ম দিয়ে Post ম্যানেজমেন্ট
-
-কোনো আলাদা সার্ভার, Supabase বা GitHub Token ছাড়াই সরাসরি ওয়েবসাইটের **`admin.html`** পেজ থেকে (অথবা Blog পেজের **Manage posts** বাটনে ক্লিক করে) নতুন পোস্ট লিখতে, প্রিভিউ দেখতে এবং পুরনো পোস্ট আপডেট বা রিমুভ করতে পারবেন।
-
-### ১. প্রথমবার আপনার Email ও Password সেট করুন (কোডে লুকানো থাকবে, পিসিতে সেভ করতে বলবে না)
-1. লাইভ সাইটে `admin.html` খুলুন (`https://asheekujjaman.github.io/asheekujjaman/admin.html`)।
-2. প্রথমবার **One-Time Admin Setup** পেজ আসবে:
-   - আপনার **Email** দিন।
-   - আপনার পছন্দের আলাদা **Admin Password** (কমপক্ষে ৮ অক্ষর) দিন।
-   - **Get key in 1 click (pre-filled) ↗** লিংকে ক্লিক করুন (GitHub-এ সব অপশন আগে থেকেই টিক দেওয়া থাকবে—শুধু নিচে সবুজ **Generate token** চাপ দিয়ে কপি করে একবার পেস্ট করুন)।
-3. **Activate Email & Password Login**-এ ক্লিক করার সাথে সাথে আপনার Email, Password ও GitHub সংযোগটি `AES-256-GCM` দিয়ে এনক্রিপ্ট হয়ে **সরাসরি GitHub-এর `admin-vault.js`-এ সেভ হয়ে যাবে** (লোকাল পিসিতে সেভ করার কোনো পপআপ আসবে না এবং কোডে Email, Password বা Key কিছুই দেখা যাবে না)।
-
-### ২. Email ও Password দিয়ে Sign In এবং সরাসরি Live Blog-এ Post Publish
-1. এরপর থেকে যেকোনো পিসি বা মোবাইল থেকে `admin.html` খুললে **শুধু আপনার Email এবং Password** দিয়ে **Sign in** করবেন।
-2. **Write a post** মোডে Title, Category, Date, Visibility (`Published` বা `Draft`), Short description এবং Markdown Content লিখে **Publish post** চাপুন।
-3. পোস্টটি কোনো ডাউনলোড ছাড়াই **সরাসরি GitHub-এর `posts.js`-এ সেভ হয়ে লাইভ ব্লগে চলে আসবে!**
-4. বাম পাশের তালিকা থেকে যেকোনো পুরনো পোস্টে ক্লিক করে এডিট বা **Remove post** করতে পারবেন এবং **Login settings** থেকে যেকোনো সময় Email বা Password বদলাতে পারবেন।
+</div>
 
 ---
 
-## ম্যানুয়ালি `posts.js` দিয়ে Blog post যোগ করতে চাইলে (ঐচ্ছিক)
+### ⚡ About Me
 
-Supabase, account বা login লাগবে না। `posts.js` ফাইলে public GitHub `.md`/`.txt` file-এর link অথবা webpage-এর link এবং category যোগ করুন।
+I'm **Md. Asheekujjaman**, an **Assistant System Engineer** at **Square Informatix Ltd.** with **6+ years** of hands-on experience designing, administering, and troubleshooting enterprise IT systems and network infrastructure.
 
-1. GitHub file-টি public রাখুন। Webpage-এর জন্য তার `https://` link ব্যবহার করুন।
-2. `posts.js` খুলে একটি entry যোগ করুন। GitHub file হলে `url` ও `category` দিন:
+<table>
+<tr>
+<td width="58%" valign="top">
 
-   ```js
-   {
-     url: "https://github.com/YOUR-NAME/YOUR-REPO/blob/main/path/to/file.md",
-     category: "Networking",
-   },
-   ```
+- 🖥️ **Enterprise Systems & Identity:** Administering multi-site **Active Directory**, **AD CS (PKI)**, **Group Policy**, **Microsoft Exchange**, **DFS**, and **SCCM** for OS deployment & automated patching.
+- 🌐 **Routing, Switching & ISP Core:** Configuring and troubleshooting **Cisco** & **MikroTik** infrastructure (**BGP**, **OSPF**, **VLANs**, **NAT**, **NPS/RADIUS**).
+- 🛡️ **Perimeter Security & Virtualization:** Managing **FortiGate** & **Palo Alto** firewalls, site-to-site VPNs, **Hyper-V / S2D** failover clusters, **VMware**, **Proxmox**, and **Azure** hybrid workloads.
+- 📖 **Knowledge Sharing:** Writing practical, production-tested deployment guides on my [**Technical Blog ↗**](https://asheekujjaman.github.io/asheekujjaman/blog.html).
 
-   `.txt` file-ও একইভাবে যোগ হবে। Webpage link-এর জন্য title ও short description-ও দিন:
+</td>
+<td width="42%" valign="top">
 
-   ```js
-   {
-     url: "https://example.com/article",
-     title: "Article title",
-     excerpt: "Short description of the article.",
-     category: "Networking",
-   },
-   ```
+| Field | Details |
+| :--- | :--- |
+| **Role** | Assistant System Engineer |
+| **Company** | Square Informatix Ltd. |
+| **Experience** | 6+ Years across 5 Organizations |
+| **Location** | Dhaka, Bangladesh |
+| **Focus** | Systems · Hybrid Cloud · Networks |
+| **Portfolio** | [asheekujjaman.github.io ↗](https://asheekujjaman.github.io/asheekujjaman/) |
 
-3. ফাইল save করে website-এর সঙ্গে GitHub-এ upload করুন। `.md`/`.txt` file website-এ post হিসেবে খুলবে। Webpage link-এ click করলে মূল webpage খুলবে। Category menu দিয়ে visitor category বেছে post দেখতে পারবে।
+</td>
+</tr>
+</table>
 
-Headline নিজে থেকে নেওয়া হয়: `.md`-এ প্রথম heading, `.txt`-এ file name, আর webpage link-এ website name। যেকোনো entry-তে `title: "আপনার পছন্দের headline"` যোগ করলে card-এ সেই headline দেখাবে। GitHub `.md`/`.txt` post-এর post page-এও এটি দেখাবে; webpage link-এ click করলে মূল website খুলবে।
+---
 
-## Publish with GitHub Pages
+### 🛠️ Technical Toolkit
 
-1. Create a GitHub repository and push these files to its `main` branch, including `posts.js`.
-2. In the repository, open **Settings → Pages**.
-3. Under **Build and deployment**, choose **Deploy from a branch**, select `main` and `/ (root)`, then save.
-4. GitHub Pages will publish the site at `https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/`.
+#### 🖥️ Systems, Identity & Endpoint Management
+![Windows Server](https://img.shields.io/badge/Windows_Server_2016--2025-181a17?style=flat-square&logo=windows&logoColor=4bc5e4)
+![Active Directory](https://img.shields.io/badge/Active_Directory_%26_GPO-181a17?style=flat-square&logo=microsoft&logoColor=d3f36b)
+![AD CS](https://img.shields.io/badge/AD_CS_(PKI)-181a17?style=flat-square&logo=letsencrypt&logoColor=d3f36b)
+![Exchange](https://img.shields.io/badge/Microsoft_Exchange-181a17?style=flat-square&logo=microsoftexchange&logoColor=4bc5e4)
+![DFS](https://img.shields.io/badge/DFS_Namespaces_%26_Replication-181a17?style=flat-square&logo=files&logoColor=f1e4a6)
+![SCCM](https://img.shields.io/badge/SCCM_%2F_MECM-181a17?style=flat-square&logo=microsoft&logoColor=d3f36b)
+![Veeam](https://img.shields.io/badge/Veeam_Backup_%26_Replication-181a17?style=flat-square&logo=veeam&logoColor=00B336)
+![Linux](https://img.shields.io/badge/Linux_Administration-181a17?style=flat-square&logo=linux&logoColor=FCC624)
 
-DM Sans, DM Mono, and Playfair Display are loaded from Google Fonts, with system font fallbacks if unavailable.
+#### 🌐 Enterprise Networking & Perimeter Security
+![Cisco](https://img.shields.io/badge/Cisco_IOS_(CCNA)-181a17?style=flat-square&logo=cisco&logoColor=1BA0D7)
+![MikroTik](https://img.shields.io/badge/MikroTik_RouterOS_(MTCNA)-181a17?style=flat-square&logo=mikrotik&logoColor=d3f36b)
+![Routing](https://img.shields.io/badge/BGP_%C2%B7_OSPF_%C2%B7_VLAN-181a17?style=flat-square&logo=wireshark&logoColor=4bc5e4)
+![FortiGate](https://img.shields.io/badge/FortiGate_NGFW-181a17?style=flat-square&logo=fortinet&logoColor=EE3124)
+![Palo Alto](https://img.shields.io/badge/Palo_Alto_Firewall-181a17?style=flat-square&logo=paloaltonetworks&logoColor=FA582D)
+![VPN](https://img.shields.io/badge/IPsec_%26_SSL_VPN-181a17?style=flat-square&logo=wireguard&logoColor=d3f36b)
+![RADIUS](https://img.shields.io/badge/Windows_NPS_%2F_RADIUS-181a17?style=flat-square&logo=securityscorecard&logoColor=f1e4a6)
+
+#### ☁️ Cloud, Virtualization & Monitoring
+![Azure](https://img.shields.io/badge/Microsoft_Azure-181a17?style=flat-square&logo=microsoftazure&logoColor=0078D4)
+![Hyper-V](https://img.shields.io/badge/Hyper--V_%26_S2D_Cluster-181a17?style=flat-square&logo=windows&logoColor=d3f36b)
+![VMware](https://img.shields.io/badge/VMware_ESXi_%2F_vSphere-181a17?style=flat-square&logo=vmware&logoColor=4bc5e4)
+![Proxmox](https://img.shields.io/badge/Proxmox_VE-181a17?style=flat-square&logo=proxmox&logoColor=E57000)
+![Google Workspace](https://img.shields.io/badge/Google_Workspace-181a17?style=flat-square&logo=google&logoColor=4285F4)
+![Zabbix](https://img.shields.io/badge/Zabbix-181a17?style=flat-square&logo=zabbix&logoColor=D40000)
+![LibreNMS](https://img.shields.io/badge/LibreNMS_%C2%B7_Netdisco-181a17?style=flat-square&logo=grafana&logoColor=F46800)
+
+---
+
+### 💼 Career Timeline
+
+| Tenure | Role & Organization | Core Responsibilities |
+| :--- | :--- | :--- |
+| **Apr 2026 — Present** | **Assistant System Engineer**<br/>*Square Informatix Ltd.* | Administer Active Directory, GPO, Exchange & DFS; deploy SCCM for OS deployment and patching; support enterprise network rollouts & infrastructure operations. |
+| **Nov 2022 — Mar 2026** | **IT Support Engineer**<br/>*Services and Solutions International Ltd. (SSIL)* | Managed endpoints, LAN/WAN networks, Google Workspace, Outlook, corporate websites & domains, and backup/disaster-recovery workflows. |
+| **Jul 2022 — Nov 2022** | **IT Support Engineer**<br/>*TechVen Properties Limited* | Maintained workplace hardware & network infrastructure, cPanel/email hosting, CCTV surveillance, and biometric attendance systems. |
+| **Sep 2021 — Jul 2022** | **Assistant Administrator**<br/>*Freedom Online* | Supported ISP core/access routing (**BGP, OSPF, VPN, NAT**) and proactive network monitoring using **Zabbix, LibreNMS, and Netdisco**. |
+| **Aug 2020 — Jul 2021** | **Junior Supervisor (Support Engineer)**<br/>*Millennium Computer & Networking* | Configured routers & switches for reliable LAN/WAN connectivity and delivered structured remote technical troubleshooting. |
+
+---
+
+### 📚 Featured Implementation Guides
+
+Practical step-by-step infrastructure guides available on my [**Blog**](https://asheekujjaman.github.io/asheekujjaman/blog.html) and public documentation repositories:
+
+- 📘 [**Storage Spaces Direct (S2D) & Hyper-V Implementation Guide**](https://github.com/asheekujjaman/WindowsServer/blob/main/S2D-HyperV-Implementation-Guide.md) — Hyper-converged Windows Server failover clustering.
+- 🔐 [**Active Directory Certificate Services (AD CS) Implementation Guide**](https://github.com/asheekujjaman/WindowsServer/blob/main/AD-CS-Implementation-Guide.md) — Enterprise PKI deployment and certificate lifecycle.
+- 🏢 [**Active Directory Sites & Services Implementation Guide**](https://github.com/asheekujjaman/WindowsServer/blob/main/Active%20Directory%20Sites%20and%20Services%20Implementation%20Guide.md) — Multi-site AD replication topology & subnet design.
+- ⚙️ [**Active Directory Automated OU Management Guide**](https://github.com/asheekujjaman/WindowsServer/blob/main/Active%20Directory%20Site%20Automated%20ou%20management%20guide.md) — Automating organizational unit placement & governance.
+- 🔄 [**Active Directory Domain Controller Migration Guide**](https://github.com/asheekujjaman/WindowsServer/blob/main/active_directory_dc_migration_guide_hm_local.md) — Zero-downtime FSMO role transfer & DC lifecycle migration.
+- 🛡️ [**Cisco Switch & Router Authentication via Windows NPS (RADIUS)**](https://github.com/asheekujjaman/Networking/blob/main/Documentation/Cisco_NPS_RADIUS_Guide.txt) — Centralized AAA device administration with Active Directory.
+
+---
+
+### 🎓 Training, Certifications & Education
+
+- **Windows Server Hybrid Administrator Associate (`AZ-800`, `AZ-801`)** · *2025*
+- **FortiGate & Palo Alto Next-Generation Firewall** · *2025*
+- **Microsoft Azure Cloud Computing** · *2024*
+- **Windows Server Administration (`MCSA`)** · *2023*
+- **Cisco Certified Network Associate (`CCNA`)** · *Triangle Solution · 2019*
+- **MikroTik Certified Network Associate (`MTCNA`)**
+- **Diploma in Computer Technology** · *Sherpur Polytechnic Institute (BTEB) · 2019*
+
+---
+
+<div align="center">
+
+**Explore the full interactive portfolio & live technical blog → [asheekujjaman.github.io/asheekujjaman](https://asheekujjaman.github.io/asheekujjaman/)**
+
+<sub>RELIABLE INFRASTRUCTURE · PRACTICAL SUPPORT · CLEAR DOCUMENTATION</sub>
+
+</div>
