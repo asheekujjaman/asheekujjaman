@@ -1,12 +1,32 @@
 /* ==========================================================================
-   Blog Admin — Pure client-side Email & Password login (AES-256-GCM + PBKDF2)
-   and organized post editor. No external backend or GitHub token required.
+   Blog Admin — Email & Password login (AES-256-GCM + PBKDF2-SHA256) with
+   automatic cloud publishing straight to GitHub. Zero external servers,
+   zero plain-text secrets in code, and zero local-PC save dialogs.
    ========================================================================== */
 
-const VAULT_BACKUP_KEY = "asheekujjaman-admin-vault-v1";
-const SESSION_KEY = "asheekujjaman-admin-session-v1";
-const VAULT_VERIFIER = "asheekujjaman-blog-admin-v1";
+const SITE_REPO = {
+  owner: "asheekujjaman",
+  repo: "asheekujjaman",
+  branch: "main",
+  postsFile: "posts.js",
+  vaultFile: "admin-vault.js",
+};
+
+const GITHUB_API = "https://api.github.com";
+const VAULT_CACHE_KEY = "asheekujjaman-admin-vault-v2";
+const SESSION_KEY = "asheekujjaman-admin-session-v2";
+const SESSION_WRAP_KEY = "asheekujjaman-admin-wrap-v2";
+const VAULT_VERIFIER = "asheekujjaman-blog-admin-v2";
 const PBKDF2_ITERATIONS = 600000;
+
+// Clean up legacy local-only v1 keys so the browser uses the cloud vault.
+try {
+  localStorage.removeItem("asheekujjaman-admin-vault-v1");
+  localStorage.removeItem("asheekujjaman-admin-session-v1");
+  sessionStorage.removeItem("asheekujjaman-admin-session-v1");
+} catch (error) {
+  // Storage restricted.
+}
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -16,6 +36,7 @@ const els = {
   setupEmail: $("#setup-email"),
   setupPassword: $("#setup-password"),
   setupConfirm: $("#setup-confirm"),
+  setupGhKey: $("#setup-gh-key"),
   setupButton: $("#setup-button"),
   setupMessage: $("#setup-message"),
 
@@ -40,10 +61,12 @@ const els = {
   credCurrent: $("#cred-current"),
   credNew: $("#cred-new"),
   credConfirm: $("#cred-confirm"),
+  credGhKey: $("#cred-gh-key"),
   credSaveButton: $("#cred-save-button"),
   credentialsMessage: $("#credentials-message"),
   signoutButton: $("#signout-button"),
 
+  refreshButton: $("#refresh-button"),
   newPostButton: $("#new-post-button"),
   postSearch: $("#post-search"),
   postList: $("#post-list"),
@@ -82,13 +105,12 @@ const els = {
 const state = {
   authenticated: false,
   email: "",
+  githubToken: "",
   posts: Array.isArray(window.PORTFOLIO_POSTS) ? structuredClone(window.PORTFOLIO_POSTS) : [],
   editingIndex: null,
   slugTouched: false,
   dirty: false,
   saving: false,
-  postsFileHandle: null,
-  vaultFileHandle: null,
 };
 
 /* ==========================================================================
@@ -97,19 +119,27 @@ const state = {
 
 function toBase64(bytes) {
   let binary = "";
-  for (let i = 0; i < bytes.length; i += 1) {
-    binary += String.fromCharCode(bytes[i]);
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   }
   return btoa(binary);
 }
 
 function fromBase64(value) {
-  const binary = atob(value.trim());
+  const binary = atob(value.replace(/\s/g, ""));
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i += 1) {
     bytes[i] = binary.charCodeAt(i);
   }
   return bytes;
+}
+
+function encodeUtf8Base64(text) {
+  return toBase64(new TextEncoder().encode(text));
+}
+
+function decodeUtf8Base64(value) {
+  return new TextDecoder().decode(fromBase64(value));
 }
 
 function normalizeEmail(email) {
@@ -118,7 +148,7 @@ function normalizeEmail(email) {
 
 async function deriveVaultKey(email, password, saltBytes, iterations) {
   if (!window.crypto || !window.crypto.subtle) {
-    throw new Error("Web Crypto is unavailable in this browser. Open admin.html over localhost or HTTPS.");
+    throw new Error("Web Crypto is unavailable in this browser. Use HTTPS or localhost.");
   }
   const secretBytes = new TextEncoder().encode(`${normalizeEmail(email)}\0${password}`);
   const keyMaterial = await window.crypto.subtle.importKey(
@@ -142,7 +172,7 @@ async function deriveVaultKey(email, password, saltBytes, iterations) {
   );
 }
 
-async function createEncryptedVault(email, password) {
+async function createEncryptedVault(email, password, githubToken) {
   const normalized = normalizeEmail(email);
   const salt = window.crypto.getRandomValues(new Uint8Array(16));
   const iv = window.crypto.getRandomValues(new Uint8Array(12));
@@ -150,6 +180,7 @@ async function createEncryptedVault(email, password) {
   const payload = JSON.stringify({
     verifier: VAULT_VERIFIER,
     email: normalized,
+    githubToken: githubToken.trim(),
     updatedAt: new Date().toISOString(),
   });
   const encrypted = await window.crypto.subtle.encrypt(
@@ -158,7 +189,8 @@ async function createEncryptedVault(email, password) {
     new TextEncoder().encode(payload)
   );
   return {
-    version: 1,
+    version: 2,
+    cloud: true,
     iterations: PBKDF2_ITERATIONS,
     salt: toBase64(salt),
     iv: toBase64(iv),
@@ -176,7 +208,12 @@ async function unlockEncryptedVault(vault, email, password) {
     const key = await deriveVaultKey(normalized, password, salt, iterations);
     const decrypted = await window.crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, ciphertext);
     const payload = JSON.parse(new TextDecoder().decode(decrypted));
-    if (!payload || payload.verifier !== VAULT_VERIFIER || payload.email !== normalized) {
+    if (
+      !payload ||
+      payload.verifier !== VAULT_VERIFIER ||
+      payload.email !== normalized ||
+      !payload.githubToken
+    ) {
       throw new Error("Invalid credentials");
     }
     return payload;
@@ -191,24 +228,25 @@ async function vaultTag(vault) {
   return toBase64(new Uint8Array(digest));
 }
 
-function isValidVault(vault) {
+function isValidCloudVault(vault) {
   return Boolean(
     vault &&
       typeof vault === "object" &&
+      vault.cloud === true &&
       typeof vault.salt === "string" &&
       typeof vault.iv === "string" &&
       typeof vault.ciphertext === "string" &&
-      vault.ciphertext.length > 16
+      vault.ciphertext.length > 24
   );
 }
 
 function getActiveVault() {
-  if (isValidVault(window.ADMIN_VAULT)) {
+  if (isValidCloudVault(window.ADMIN_VAULT)) {
     return window.ADMIN_VAULT;
   }
   try {
-    const cached = JSON.parse(localStorage.getItem(VAULT_BACKUP_KEY) || "null");
-    if (isValidVault(cached)) {
+    const cached = JSON.parse(localStorage.getItem(VAULT_CACHE_KEY) || "null");
+    if (isValidCloudVault(cached)) {
       return cached;
     }
   } catch (error) {
@@ -221,7 +259,7 @@ function serializeVaultFile(vault) {
   return [
     "// ============================================================================",
     "// Encrypted Admin Login Vault (PBKDF2-SHA256 + AES-256-GCM)",
-    "// Generated by admin.html — contains NO plain-text email or password.",
+    "// Generated by admin.html — contains NO plain-text email, password, or key.",
     "// ============================================================================",
     "",
     `window.ADMIN_VAULT = ${JSON.stringify(vault, null, 2)};`,
@@ -230,98 +268,185 @@ function serializeVaultFile(vault) {
 }
 
 /* ==========================================================================
-   Session management (never stores password)
+   Encrypted Browser Session (never stores password)
    ========================================================================== */
 
-async function saveSession(email, vault, remember) {
-  const record = JSON.stringify({
-    email: normalizeEmail(email),
-    tag: await vaultTag(vault),
-  });
+async function saveSession(payload, vault, remember) {
   try {
     clearSession();
-    (remember ? localStorage : sessionStorage).setItem(SESSION_KEY, record);
+    const store = remember ? localStorage : sessionStorage;
+    const rawKey = window.crypto.getRandomValues(new Uint8Array(32));
+    const iv = window.crypto.getRandomValues(new Uint8Array(12));
+    const aesKey = await window.crypto.subtle.importKey(
+      "raw",
+      rawKey,
+      { name: "AES-GCM" },
+      false,
+      ["encrypt"]
+    );
+    const body = JSON.stringify({
+      email: payload.email,
+      githubToken: payload.githubToken,
+      tag: await vaultTag(vault),
+    });
+    const encrypted = await window.crypto.subtle.encrypt(
+      { name: "AES-GCM", iv },
+      aesKey,
+      new TextEncoder().encode(body)
+    );
+    store.setItem(SESSION_WRAP_KEY, toBase64(rawKey));
+    store.setItem(
+      SESSION_KEY,
+      JSON.stringify({ iv: toBase64(iv), data: toBase64(new Uint8Array(encrypted)) })
+    );
   } catch (error) {
     console.warn("Could not store session.", error);
   }
 }
 
 async function restoreSession(vault) {
-  try {
-    const raw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY);
-    if (!raw) {
-      return null;
+  for (const store of [sessionStorage, localStorage]) {
+    try {
+      const wrap = store.getItem(SESSION_WRAP_KEY);
+      const raw = store.getItem(SESSION_KEY);
+      if (!wrap || !raw) {
+        continue;
+      }
+      const parsed = JSON.parse(raw);
+      const aesKey = await window.crypto.subtle.importKey(
+        "raw",
+        fromBase64(wrap),
+        { name: "AES-GCM" },
+        false,
+        ["decrypt"]
+      );
+      const decrypted = await window.crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: fromBase64(parsed.iv) },
+        aesKey,
+        fromBase64(parsed.data)
+      );
+      const session = JSON.parse(new TextDecoder().decode(decrypted));
+      if (session && session.email && session.githubToken && session.tag === (await vaultTag(vault))) {
+        return session;
+      }
+    } catch (error) {
+      // Invalid or expired session.
     }
-    const parsed = JSON.parse(raw);
-    const expectedTag = await vaultTag(vault);
-    if (parsed && parsed.email && parsed.tag === expectedTag) {
-      return parsed.email;
-    }
-  } catch (error) {
-    // Ignore invalid session.
   }
   clearSession();
   return null;
 }
 
 function clearSession() {
-  try {
-    sessionStorage.removeItem(SESSION_KEY);
-    localStorage.removeItem(SESSION_KEY);
-  } catch (error) {
-    // Storage unavailable.
-  }
-}
-
-/* ==========================================================================
-   Local File Saving (File System Access API + Download fallback)
-   ========================================================================== */
-
-async function writeProjectJsFile({ filename, content, handleProp, pickerId }) {
-  if ("showSaveFilePicker" in window) {
+  for (const store of [sessionStorage, localStorage]) {
     try {
-      let handle = state[handleProp];
-      if (!handle) {
-        handle = await window.showSaveFilePicker({
-          id: pickerId,
-          suggestedName: filename,
-          types: [
-            {
-              description: "JavaScript File",
-              accept: { "text/javascript": [".js"] },
-            },
-          ],
-        });
-        state[handleProp] = handle;
-      }
-      const writable = await handle.createWritable();
-      await writable.write(content);
-      await writable.close();
-      return { method: "direct", filename: handle.name || filename };
+      store.removeItem(SESSION_KEY);
+      store.removeItem(SESSION_WRAP_KEY);
     } catch (error) {
-      if (error && error.name === "AbortError") {
-        throw new Error(`Save cancelled. Click save again and select "${filename}" in your project folder.`);
-      }
-      state[handleProp] = null;
+      // Ignore storage error.
     }
   }
-
-  // Fallback for browsers without showSaveFilePicker (e.g. Firefox / Safari)
-  const blob = new Blob([content], { type: "text/javascript;charset=utf-8" });
-  const objectUrl = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = objectUrl;
-  anchor.download = filename;
-  document.body.append(anchor);
-  anchor.click();
-  anchor.remove();
-  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
-  return { method: "download", filename };
 }
 
 /* ==========================================================================
-   posts.js serialization & helpers
+   GitHub Cloud API (Direct Commit — No Local Save Dialogs)
    ========================================================================== */
+
+function describeGitHubError(status, data) {
+  const detail = data && typeof data.message === "string" ? data.message : "";
+  if (status === 401) {
+    return "GitHub rejected the key (invalid or expired). Generate a fresh key in Login settings.";
+  }
+  if (status === 403) {
+    return /rate limit/i.test(detail)
+      ? "GitHub API rate limit reached. Wait a minute and try again."
+      : "This GitHub key does not have write permission to asheekujjaman/asheekujjaman. Click 'Get key in 1 click' and make sure public_repo is checked.";
+  }
+  if (status === 404) {
+    return `Repository ${SITE_REPO.owner}/${SITE_REPO.repo} was not found or key lacks access.`;
+  }
+  if (status === 409) {
+    return "A newer change was just saved on GitHub. Click reload and save again.";
+  }
+  return `GitHub error (${status})${detail ? `: ${detail}` : "."}`;
+}
+
+async function githubRequest(path, { method = "GET", body, token = state.githubToken } = {}) {
+  let response;
+  try {
+    response = await fetch(`${GITHUB_API}${path}`, {
+      method,
+      cache: "no-store",
+      headers: {
+        Accept: "application/vnd.github+json",
+        Authorization: `Bearer ${token}`,
+        "X-GitHub-Api-Version": "2022-11-28",
+        ...(body ? { "Content-Type": "application/json" } : {}),
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch (error) {
+    throw new Error("Could not connect to GitHub. Check your internet connection.");
+  }
+
+  const data = response.status === 204 ? null : await response.json().catch(() => null);
+  if (!response.ok) {
+    const err = new Error(describeGitHubError(response.status, data));
+    err.status = response.status;
+    throw err;
+  }
+  return data;
+}
+
+const encodeRepoPath = (path) => path.split("/").map(encodeURIComponent).join("/");
+
+async function getRepoFile(path, token = state.githubToken) {
+  const endpoint = `/repos/${SITE_REPO.owner}/${SITE_REPO.repo}/contents/${encodeRepoPath(path)}?ref=${encodeURIComponent(SITE_REPO.branch)}`;
+  const data = await githubRequest(endpoint, { token });
+  const text = data && data.content ? decodeUtf8Base64(data.content) : "";
+  return { sha: data.sha, text };
+}
+
+async function putRepoFile(path, content, message, { sha, token = state.githubToken } = {}) {
+  let targetSha = sha;
+  if (!targetSha) {
+    try {
+      const existing = await getRepoFile(path, token);
+      targetSha = existing.sha;
+    } catch (error) {
+      if (error.status !== 404) {
+        throw error;
+      }
+    }
+  }
+  const endpoint = `/repos/${SITE_REPO.owner}/${SITE_REPO.repo}/contents/${encodeRepoPath(path)}`;
+  return githubRequest(endpoint, {
+    method: "PUT",
+    token,
+    body: {
+      message,
+      content: encodeUtf8Base64(content),
+      branch: SITE_REPO.branch,
+      ...(targetSha ? { sha: targetSha } : {}),
+    },
+  });
+}
+
+/* ==========================================================================
+   posts.js Parsing & Serialization
+   ========================================================================== */
+
+function parsePostsFile(text) {
+  const match = text.match(/window\.PORTFOLIO_POSTS\s*=\s*(\[[\s\S]*\])/);
+  if (!match) {
+    throw new Error("Could not find window.PORTFOLIO_POSTS in posts.js.");
+  }
+  const list = new Function(`"use strict"; return (${match[1]});`)();
+  if (!Array.isArray(list)) {
+    throw new Error("window.PORTFOLIO_POSTS is not an array.");
+  }
+  return list.filter((item) => item && typeof item === "object");
+}
 
 const FIELD_ORDER = [
   "id",
@@ -343,7 +468,13 @@ function serializePosts(list) {
       ...Object.keys(entry).filter((key) => !FIELD_ORDER.includes(key)),
     ];
     const lines = keys
-      .filter((key) => entry[key] !== undefined && entry[key] !== null && entry[key] !== "" && entry[key] !== false)
+      .filter(
+        (key) =>
+          entry[key] !== undefined &&
+          entry[key] !== null &&
+          entry[key] !== "" &&
+          entry[key] !== false
+      )
       .map((key) => {
         const name = /^[A-Za-z_$][\w$]*$/.test(key) ? key : JSON.stringify(key);
         return `    ${name}: ${JSON.stringify(entry[key])},`;
@@ -353,7 +484,7 @@ function serializePosts(list) {
 
   return [
     "// Blog posts shown on blog.html.",
-    "// Manage posts easily via admin.html (Email & Password login).",
+    "// Managed via admin.html (encrypted Email & Password login).",
     "window.PORTFOLIO_POSTS = [",
     ...entries,
     "];",
@@ -425,9 +556,7 @@ function slugify(text) {
 function uniqueSlug(baseSlug, ignoreIndex = null) {
   let candidate = baseSlug;
   let counter = 2;
-  while (
-    state.posts.some((post, idx) => idx !== ignoreIndex && post.id === candidate)
-  ) {
+  while (state.posts.some((post, idx) => idx !== ignoreIndex && post.id === candidate)) {
     candidate = `${baseSlug}-${counter}`;
     counter += 1;
   }
@@ -455,15 +584,24 @@ function toRawGitHubUrl(value) {
    UI Helpers
    ========================================================================== */
 
-function showMessage(element, text, type = "info") {
-  element.textContent = text;
+function showMessage(element, content, type = "info") {
+  element.replaceChildren(...(Array.isArray(content) ? content : [content]));
   element.className = `form-message is-${type}`;
   element.hidden = false;
 }
 
 function hideMessage(element) {
   element.hidden = true;
-  element.textContent = "";
+  element.replaceChildren();
+}
+
+function makeLink(href, label) {
+  const anchor = document.createElement("a");
+  anchor.href = href;
+  anchor.target = "_blank";
+  anchor.rel = "noreferrer";
+  anchor.textContent = label;
+  return anchor;
 }
 
 function setLoading(button, isLoading) {
@@ -523,7 +661,7 @@ function clearFieldErrors(root = els.form) {
 }
 
 /* ==========================================================================
-   Views (Setup / Login / Dashboard)
+   Views
    ========================================================================== */
 
 function showSetupView() {
@@ -542,9 +680,10 @@ function showLoginView() {
   els.loginEmail.focus();
 }
 
-function showDashboardView(email) {
+async function showDashboardView(email, githubToken) {
   state.authenticated = true;
   state.email = normalizeEmail(email);
+  state.githubToken = githubToken;
   els.setupView.hidden = true;
   els.loginView.hidden = true;
   els.dashboardView.hidden = false;
@@ -555,26 +694,36 @@ function showDashboardView(email) {
   els.userName.textContent = state.email;
   els.userInitial.textContent = (state.email[0] || "A").toUpperCase();
   els.credEmail.value = state.email;
-  updateStorageStatusText();
+  els.storageStatus.textContent = `Connected to GitHub · ${SITE_REPO.owner}/${SITE_REPO.repo} (${SITE_REPO.branch})`;
 
   setDirty(false);
   startNewPost();
-  renderPostList();
-  renderCategories();
+  await reloadPostsFromGitHub();
 }
 
-function updateStorageStatusText() {
-  if (state.postsFileHandle) {
-    els.storageStatus.textContent = `Connected to ${state.postsFileHandle.name} — 1-click instant save`;
-  } else if ("showSaveFilePicker" in window) {
-    els.storageStatus.textContent = "Select posts.js once on first save for instant 1-click updates";
-  } else {
-    els.storageStatus.textContent = "Saves updated posts.js file to your computer";
+async function reloadPostsFromGitHub() {
+  els.refreshButton.classList.add("is-spinning");
+  try {
+    const remote = await getRepoFile(SITE_REPO.postsFile);
+    state.posts = parsePostsFile(remote.text);
+    window.PORTFOLIO_POSTS = structuredClone(state.posts);
+    renderPostList();
+    renderCategories();
+  } catch (error) {
+    if (error.status === 404) {
+      state.posts = [];
+      renderPostList();
+      renderCategories();
+    } else {
+      showMessage(els.dashboardMessage, `Could not load posts from GitHub: ${error.message}`, "error");
+    }
+  } finally {
+    els.refreshButton.classList.remove("is-spinning");
   }
 }
 
 /* ==========================================================================
-   Setup, Sign In & Login Settings Handlers
+   Setup, Sign In & Login Settings
    ========================================================================== */
 
 async function handleInitialSetup(event) {
@@ -583,6 +732,7 @@ async function handleInitialSetup(event) {
   const email = normalizeEmail(els.setupEmail.value);
   const password = els.setupPassword.value;
   const confirm = els.setupConfirm.value;
+  const ghKey = els.setupGhKey.value.trim();
 
   if (!isValidEmail(email)) {
     showMessage(els.setupMessage, "Please enter a valid email address.", "error");
@@ -590,7 +740,7 @@ async function handleInitialSetup(event) {
     return;
   }
   if (password.length < 8) {
-    showMessage(els.setupMessage, "Choose a password with at least 8 characters.", "error");
+    showMessage(els.setupMessage, "Choose an admin password with at least 8 characters.", "error");
     els.setupPassword.focus();
     return;
   }
@@ -599,36 +749,59 @@ async function handleInitialSetup(event) {
     els.setupConfirm.focus();
     return;
   }
+  if (!ghKey) {
+    showMessage(
+      els.setupMessage,
+      "Click 'Get key in 1 click (pre-filled) ↗', generate the token on GitHub, and paste it once here.",
+      "error"
+    );
+    els.setupGhKey.focus();
+    return;
+  }
 
   setLoading(els.setupButton, true);
   try {
-    const vault = await createEncryptedVault(email, password);
-    const fileContent = serializeVaultFile(vault);
-    const saveResult = await writeProjectJsFile({
-      filename: "admin-vault.js",
-      content: fileContent,
-      handleProp: "vaultFileHandle",
-      pickerId: "admin-vault-js",
+    // 1. Verify repository access before saving
+    const repoInfo = await githubRequest(`/repos/${SITE_REPO.owner}/${SITE_REPO.repo}`, {
+      token: ghKey,
     });
+    if (repoInfo && repoInfo.permissions && repoInfo.permissions.push === false) {
+      throw new Error(
+        "This GitHub key is read-only. Click 'Get key in 1 click (pre-filled) ↗' and make sure public_repo (or Contents: Read and write) is enabled."
+      );
+    }
+
+    // 2. Encrypt email + GitHub key with AES-256-GCM derived from Email + Password
+    const vault = await createEncryptedVault(email, password, ghKey);
+
+    // 3. Save encrypted admin-vault.js STRAIGHT to GitHub (no local PC save popup!)
+    const commit = await putRepoFile(
+      SITE_REPO.vaultFile,
+      serializeVaultFile(vault),
+      "Configure encrypted blog admin login vault",
+      { token: ghKey }
+    );
 
     window.ADMIN_VAULT = vault;
     try {
-      localStorage.setItem(VAULT_BACKUP_KEY, JSON.stringify(vault));
+      localStorage.setItem(VAULT_CACHE_KEY, JSON.stringify(vault));
     } catch (error) {
-      // Ignore storage restrictions.
+      // Ignore storage error.
     }
 
-    await saveSession(email, vault, false);
+    await saveSession({ email, githubToken: ghKey }, vault, false);
     els.setupForm.reset();
-    showDashboardView(email);
+    await showDashboardView(email, ghKey);
 
-    const note =
-      saveResult.method === "direct"
-        ? `✓ Encrypted login saved to ${saveResult.filename}! Next time, sign in using your email and password.`
-        : "✓ Encrypted admin-vault.js downloaded! Move it into your project folder (replacing admin-vault.js) so your login works everywhere.";
-    showMessage(els.dashboardMessage, note, "success");
+    const parts = [
+      "✓ Encrypted Email & Password login saved directly to GitHub! From now on, sign in from any device with only your email and password. ",
+    ];
+    if (commit?.commit?.html_url) {
+      parts.push(makeLink(commit.commit.html_url, "View commit on GitHub ↗"));
+    }
+    showMessage(els.dashboardMessage, parts, "success");
   } catch (error) {
-    showMessage(els.setupMessage, error.message || "Could not create encrypted login.", "error");
+    showMessage(els.setupMessage, error.message || "Could not complete setup.", "error");
   } finally {
     setLoading(els.setupButton, false);
   }
@@ -653,9 +826,9 @@ async function handleLogin(event) {
   setLoading(els.loginButton, true);
   try {
     const payload = await unlockEncryptedVault(vault, email, password);
-    await saveSession(payload.email, vault, els.rememberInput.checked);
+    await saveSession(payload, vault, els.rememberInput.checked);
     els.loginPassword.value = "";
-    showDashboardView(payload.email);
+    await showDashboardView(payload.email, payload.githubToken);
   } catch (error) {
     showMessage(els.loginMessage, error.message || "Incorrect email or password.", "error");
     els.loginPassword.select();
@@ -675,6 +848,7 @@ async function handleUpdateCredentials(event) {
   const currentPassword = els.credCurrent.value;
   const newPassword = els.credNew.value;
   const confirmPassword = els.credConfirm.value;
+  const replacementKey = els.credGhKey.value.trim();
 
   if (!isValidEmail(nextEmail)) {
     showMessage(els.credentialsMessage, "Enter a valid email address.", "error");
@@ -695,37 +869,47 @@ async function handleUpdateCredentials(event) {
 
   setLoading(els.credSaveButton, true);
   try {
-    if (vault) {
-      await unlockEncryptedVault(vault, state.email, currentPassword);
+    const unlocked = await unlockEncryptedVault(vault, state.email, currentPassword);
+    const nextGhKey = replacementKey || unlocked.githubToken;
+    if (replacementKey) {
+      await githubRequest(`/repos/${SITE_REPO.owner}/${SITE_REPO.repo}`, { token: nextGhKey });
     }
-    const nextVault = await createEncryptedVault(nextEmail, newPassword);
-    const saveResult = await writeProjectJsFile({
-      filename: "admin-vault.js",
-      content: serializeVaultFile(nextVault),
-      handleProp: "vaultFileHandle",
-      pickerId: "admin-vault-js",
-    });
+
+    const nextVault = await createEncryptedVault(nextEmail, newPassword, nextGhKey);
+    const commit = await putRepoFile(
+      SITE_REPO.vaultFile,
+      serializeVaultFile(nextVault),
+      "Update encrypted blog admin login vault",
+      { token: nextGhKey }
+    );
 
     window.ADMIN_VAULT = nextVault;
     try {
-      localStorage.setItem(VAULT_BACKUP_KEY, JSON.stringify(nextVault));
+      localStorage.setItem(VAULT_CACHE_KEY, JSON.stringify(nextVault));
     } catch (error) {
       // Ignore storage error.
     }
     state.email = nextEmail;
+    state.githubToken = nextGhKey;
     els.userName.textContent = nextEmail;
     els.userInitial.textContent = (nextEmail[0] || "A").toUpperCase();
-    await saveSession(nextEmail, nextVault, Boolean(localStorage.getItem(SESSION_KEY)));
+    await saveSession(
+      { email: nextEmail, githubToken: nextGhKey },
+      nextVault,
+      Boolean(localStorage.getItem(SESSION_KEY))
+    );
+
     els.credCurrent.value = "";
     els.credNew.value = "";
     els.credConfirm.value = "";
+    els.credGhKey.value = "";
     els.credentialsPanel.hidden = true;
 
-    const note =
-      saveResult.method === "direct"
-        ? `✓ Login updated and encrypted into ${saveResult.filename}.`
-        : "✓ Updated admin-vault.js downloaded—replace admin-vault.js in your project folder.";
-    showMessage(els.dashboardMessage, note, "success");
+    const parts = ["✓ Encrypted login updated on GitHub! "];
+    if (commit?.commit?.html_url) {
+      parts.push(makeLink(commit.commit.html_url, "View commit ↗"));
+    }
+    showMessage(els.dashboardMessage, parts, "success");
   } catch (error) {
     showMessage(els.credentialsMessage, error.message || "Could not update login.", "error");
   } finally {
@@ -740,6 +924,7 @@ function handleSignOut() {
   clearSession();
   state.authenticated = false;
   state.email = "";
+  state.githubToken = "";
   setDirty(false);
   hideMessage(els.dashboardMessage);
   showLoginView();
@@ -755,13 +940,14 @@ function renderPostList() {
 
   const items = state.posts
     .map((post, index) => ({ post, index }))
-    .filter(({ post }) =>
-      !query ||
-      [displayTitle(post), post.category, post.excerpt, post.url, post.id]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase()
-        .includes(query)
+    .filter(
+      ({ post }) =>
+        !query ||
+        [displayTitle(post), post.category, post.excerpt, post.url, post.id]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase()
+          .includes(query)
     );
 
   if (items.length === 0) {
@@ -1030,7 +1216,7 @@ const MARKDOWN_ACTIONS = {
 };
 
 /* ==========================================================================
-   Validation, Save & Delete
+   Validation, Cloud Save & Delete
    ========================================================================== */
 
 function validatePostForm(mode) {
@@ -1078,22 +1264,17 @@ function validatePostForm(mode) {
   return problems;
 }
 
-async function persistPostsList(nextList, successMessage) {
-  const fileText = serializePosts(nextList);
-  const result = await writeProjectJsFile({
-    filename: "posts.js",
-    content: fileText,
-    handleProp: "postsFileHandle",
-    pickerId: "portfolio-posts-js",
-  });
-  state.posts = nextList;
-  window.PORTFOLIO_POSTS = structuredClone(nextList);
-  updateStorageStatusText();
-  renderPostList();
-  renderCategories();
-  return result.method === "direct"
-    ? `✓ ${successMessage} Saved directly to ${result.filename}.`
-    : `✓ ${successMessage} Downloaded updated posts.js — place it in your project folder to update the site.`;
+function samePostIdentity(a, b) {
+  if (!a || !b) {
+    return false;
+  }
+  if (a.id && b.id) {
+    return a.id === b.id;
+  }
+  if (a.url && b.url) {
+    return a.url === b.url;
+  }
+  return false;
 }
 
 async function handleSavePost(event) {
@@ -1115,10 +1296,11 @@ async function handleSavePost(event) {
 
   state.saving = true;
   setLoading(els.saveButton, true);
-  els.saveLabel.textContent = "Saving…";
+  els.saveLabel.textContent = "Publishing to GitHub…";
 
   try {
     const isEditing = state.editingIndex !== null;
+    const originalPost = isEditing ? state.posts[state.editingIndex] : null;
     const title = els.titleInput.value.trim();
     const entry = {};
 
@@ -1158,19 +1340,44 @@ async function handleSavePost(event) {
       }
     }
 
-    const nextList = [...state.posts];
-    if (isEditing) {
-      nextList[state.editingIndex] = entry;
-    } else {
-      nextList.unshift(entry);
+    // Always pull latest posts.js from GitHub right before saving to prevent conflicts
+    let remoteSha;
+    let remoteList = [];
+    try {
+      const remote = await getRepoFile(SITE_REPO.postsFile);
+      remoteSha = remote.sha;
+      remoteList = parsePostsFile(remote.text);
+    } catch (error) {
+      if (error.status !== 404) {
+        throw error;
+      }
     }
 
-    const msg = await persistPostsList(
-      nextList,
-      isEditing ? "Changes saved!" : "Post published!"
+    let nextIndex = 0;
+    if (isEditing && originalPost) {
+      const foundIdx = remoteList.findIndex((item) => samePostIdentity(item, originalPost));
+      if (foundIdx >= 0) {
+        remoteList[foundIdx] = entry;
+        nextIndex = foundIdx;
+      } else {
+        remoteList.unshift(entry);
+        nextIndex = 0;
+      }
+    } else {
+      remoteList.unshift(entry);
+      nextIndex = 0;
+    }
+
+    const commit = await putRepoFile(
+      SITE_REPO.postsFile,
+      serializePosts(remoteList),
+      `${isEditing ? "Update" : "Add"} blog post: ${title}`,
+      { sha: remoteSha }
     );
 
-    state.editingIndex = isEditing ? state.editingIndex : 0;
+    state.posts = remoteList;
+    window.PORTFOLIO_POSTS = structuredClone(remoteList);
+    state.editingIndex = nextIndex;
     state.slugTouched = Boolean(entry.id);
     if (entry.id) {
       els.slugInput.value = entry.id;
@@ -1178,9 +1385,17 @@ async function handleSavePost(event) {
     setEditorChrome({ editing: true, title });
     setDirty(false);
     renderPostList();
-    showMessage(els.formMessage, msg, "success");
+    renderCategories();
+
+    const parts = [
+      `✓ ${isEditing ? "Changes saved" : "Post published"} directly to GitHub! Your live blog will show it within ~45–60 seconds. `,
+    ];
+    if (commit?.commit?.html_url) {
+      parts.push(makeLink(commit.commit.html_url, "View commit on GitHub ↗"));
+    }
+    showMessage(els.formMessage, parts, "success");
   } catch (error) {
-    showMessage(els.formMessage, error.message || "Could not save post.", "error");
+    showMessage(els.formMessage, error.message || "Could not publish post.", "error");
   } finally {
     state.saving = false;
     setLoading(els.saveButton, false);
@@ -1194,7 +1409,7 @@ async function handleDeletePost() {
   }
   const post = state.posts[state.editingIndex];
   const title = displayTitle(post);
-  if (!window.confirm(`Remove "${title}" from the blog?`)) {
+  if (!window.confirm(`Remove "${title}" from the live blog?`)) {
     return;
   }
 
@@ -1202,11 +1417,27 @@ async function handleDeletePost() {
   els.deleteButton.disabled = true;
   hideMessage(els.formMessage);
   try {
-    const nextList = state.posts.filter((_, idx) => idx !== state.editingIndex);
-    const msg = await persistPostsList(nextList, `Removed "${title}".`);
+    const remote = await getRepoFile(SITE_REPO.postsFile);
+    const remoteList = parsePostsFile(remote.text);
+    const nextList = remoteList.filter((item) => !samePostIdentity(item, post));
+    const commit = await putRepoFile(
+      SITE_REPO.postsFile,
+      serializePosts(nextList),
+      `Remove blog post: ${title}`,
+      { sha: remote.sha }
+    );
+
+    state.posts = nextList;
+    window.PORTFOLIO_POSTS = structuredClone(nextList);
     setDirty(false);
     startNewPost();
-    showMessage(els.dashboardMessage, msg, "success");
+    renderCategories();
+
+    const parts = [`✓ Removed "${title}" from GitHub! `];
+    if (commit?.commit?.html_url) {
+      parts.push(makeLink(commit.commit.html_url, "View commit on GitHub ↗"));
+    }
+    showMessage(els.dashboardMessage, parts, "success");
   } catch (error) {
     showMessage(els.formMessage, error.message || "Could not remove post.", "error");
   } finally {
@@ -1228,13 +1459,14 @@ document.querySelectorAll("[data-toggle-password]").forEach((button) => {
     const reveal = input.type === "password";
     input.type = reveal ? "text" : "password";
     button.textContent = reveal ? "Hide" : "Show";
-    button.setAttribute("aria-label", reveal ? "Hide password" : "Show password");
+    button.setAttribute("aria-label", reveal ? "Hide" : "Show");
   });
 });
 
 els.setupForm.addEventListener("submit", handleInitialSetup);
 els.loginForm.addEventListener("submit", handleLogin);
 els.signoutButton.addEventListener("click", handleSignOut);
+els.refreshButton.addEventListener("click", reloadPostsFromGitHub);
 
 els.credentialsButton.addEventListener("click", () => {
   const willOpen = els.credentialsPanel.hidden;
@@ -1341,18 +1573,46 @@ window.addEventListener("beforeunload", (event) => {
 });
 
 /* ==========================================================================
-   Boot
+   Boot (checks live admin-vault.js on GitHub so new devices find it instantly)
    ========================================================================== */
 
+async function fetchLatestRemoteVault() {
+  if (isValidCloudVault(window.ADMIN_VAULT)) {
+    return window.ADMIN_VAULT;
+  }
+  if (/^https?:$/i.test(window.location.protocol)) {
+    try {
+      const response = await fetch(
+        `https://raw.githubusercontent.com/${SITE_REPO.owner}/${SITE_REPO.repo}/${SITE_REPO.branch}/${SITE_REPO.vaultFile}?t=${Date.now()}`,
+        { cache: "no-store" }
+      );
+      if (response.ok) {
+        const text = await response.text();
+        const match = text.match(/window\.ADMIN_VAULT\s*=\s*(\{[\s\S]*?\})\s*;/);
+        if (match) {
+          const parsed = JSON.parse(match[1]);
+          if (isValidCloudVault(parsed)) {
+            window.ADMIN_VAULT = parsed;
+            return parsed;
+          }
+        }
+      }
+    } catch (error) {
+      // Fallback to local cache.
+    }
+  }
+  return getActiveVault();
+}
+
 (async function initAdmin() {
-  const vault = getActiveVault();
+  const vault = await fetchLatestRemoteVault();
   if (!vault) {
     showSetupView();
     return;
   }
-  const rememberedEmail = await restoreSession(vault);
-  if (rememberedEmail) {
-    showDashboardView(rememberedEmail);
+  const session = await restoreSession(vault);
+  if (session) {
+    await showDashboardView(session.email, session.githubToken);
   } else {
     showLoginView();
   }

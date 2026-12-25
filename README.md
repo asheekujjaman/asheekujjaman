@@ -26,17 +26,19 @@ Then visit `http://localhost:8000`.
 
 কোনো আলাদা সার্ভার, Supabase বা GitHub Token ছাড়াই সরাসরি ওয়েবসাইটের **`admin.html`** পেজ থেকে (অথবা Blog পেজের **Manage posts** বাটনে ক্লিক করে) নতুন পোস্ট লিখতে, প্রিভিউ দেখতে এবং পুরনো পোস্ট আপডেট বা রিমুভ করতে পারবেন।
 
-### ১. প্রথমবার আপনার Email ও Password সেট করুন (কোডে লুকানো থাকবে)
-1. ব্রাউজারে (Chrome বা Edge) `admin.html` খুলুন।
-2. প্রথমবার খোলার সাথে সাথে **Set your login** পেজটি আসবে। সেখানে আপনার পছন্দের **Email** এবং একটি আলাদা **Password** (কমপক্ষে ৮ অক্ষর) দিন।
-3. **Save encrypted login**-এ ক্লিক করে আপনার প্রজেক্ট ফোল্ডারের **`admin-vault.js`** ফাইলটির ওপর Save করুন।
-4. আপনার ইমেইল ও পাসওয়ার্ড ব্রাউজারের `PBKDF2-SHA256` (৬,০০,০০০ ইটারেশন) ও `AES-256-GCM` দিয়ে এনক্রিপ্ট হয়ে `admin-vault.js`-এ লক হয়ে যাবে—কোডের কোথাও আপনার আসল ইমেইল বা পাসওয়ার্ড দেখা যাবে না!
+### ১. প্রথমবার আপনার Email ও Password সেট করুন (কোডে লুকানো থাকবে, পিসিতে সেভ করতে বলবে না)
+1. লাইভ সাইটে `admin.html` খুলুন (`https://asheekujjaman.github.io/asheekujjaman/admin.html`)।
+2. প্রথমবার **One-Time Admin Setup** পেজ আসবে:
+   - আপনার **Email** দিন।
+   - আপনার পছন্দের আলাদা **Admin Password** (কমপক্ষে ৮ অক্ষর) দিন।
+   - **Get key in 1 click (pre-filled) ↗** লিংকে ক্লিক করুন (GitHub-এ সব অপশন আগে থেকেই টিক দেওয়া থাকবে—শুধু নিচে সবুজ **Generate token** চাপ দিয়ে কপি করে একবার পেস্ট করুন)।
+3. **Activate Email & Password Login**-এ ক্লিক করার সাথে সাথে আপনার Email, Password ও GitHub সংযোগটি `AES-256-GCM` দিয়ে এনক্রিপ্ট হয়ে **সরাসরি GitHub-এর `admin-vault.js`-এ সেভ হয়ে যাবে** (লোকাল পিসিতে সেভ করার কোনো পপআপ আসবে না এবং কোডে Email, Password বা Key কিছুই দেখা যাবে না)।
 
-### ২. Email ও Password দিয়ে Sign In এবং নতুন Post তৈরি / আপডেট
-1. পরের বার থেকে `admin.html` খুললে শুধু **Email** এবং **Password** দিয়ে **Sign in** করবেন।
-2. **Write a post** মোডে Title, Category, Date, Visibility (`Published` বা `Draft`), Short description এবং Markdown Content লিখুন। উপরে ফরম্যাটিং টুলবার (`H2`, `Bold`, `List`, `Code`, `Table` ইত্যাদি) এবং **Preview** ট্যাব রয়েছে।
-3. **Publish post** বা **Save changes** চাপুন এবং প্রথমবার প্রজেক্ট ফোল্ডারের **`posts.js`** সিলেক্ট করে Save দিন—এরপর থেকে প্রতিবার এক ক্লিকেই সরাসরি ফাইল আপডেট হয়ে যাবে।
-4. বাম পাশের তালিকা থেকে যেকোনো পুরনো পোস্টে ক্লিক করে এডিট বা **Remove post** করতে পারবেন। এছাড়া ড্যাশবোর্ডের **Login settings** বাটন থেকে যেকোনো সময় আপনার Email বা Password পরিবর্তন করতে পারবেন।
+### ২. Email ও Password দিয়ে Sign In এবং সরাসরি Live Blog-এ Post Publish
+1. এরপর থেকে যেকোনো পিসি বা মোবাইল থেকে `admin.html` খুললে **শুধু আপনার Email এবং Password** দিয়ে **Sign in** করবেন।
+2. **Write a post** মোডে Title, Category, Date, Visibility (`Published` বা `Draft`), Short description এবং Markdown Content লিখে **Publish post** চাপুন।
+3. পোস্টটি কোনো ডাউনলোড ছাড়াই **সরাসরি GitHub-এর `posts.js`-এ সেভ হয়ে লাইভ ব্লগে চলে আসবে!**
+4. বাম পাশের তালিকা থেকে যেকোনো পুরনো পোস্টে ক্লিক করে এডিট বা **Remove post** করতে পারবেন এবং **Login settings** থেকে যেকোনো সময় Email বা Password বদলাতে পারবেন।
 
 ---
 

@@ -3,29 +3,64 @@ const articleElement = document.querySelector("#post-article");
 const searchParams = new URLSearchParams(window.location.search);
 const postId = searchParams.get("post");
 const sourceUrl = searchParams.get("source");
-const postSources = (Array.isArray(window.PORTFOLIO_POSTS) ? window.PORTFOLIO_POSTS : []).filter(
-  (post) => post && !post.draft
-);
+let postSources = getFilteredPosts(window.PORTFOLIO_POSTS);
+
+function getFilteredPosts(list) {
+  return (Array.isArray(list) ? list : []).filter((post) => post && !post.draft);
+}
+
+function parseRemotePostsJs(text) {
+  const match = text.match(/window\.PORTFOLIO_POSTS\s*=\s*(\[[\s\S]*\])/);
+  if (!match) {
+    return null;
+  }
+  const parsed = new Function(`"use strict"; return (${match[1]});`)();
+  return Array.isArray(parsed) ? parsed : null;
+}
 
 if (!window.DOMPurify || !window.marked || typeof window.marked.parse !== "function") {
   statusElement.textContent = "The blog viewer could not load. Check your internet connection and reload.";
-} else if (postId) {
-  const inlinePost = postSources.find((post) => post.id === postId && typeof post.content === "string");
-  if (!inlinePost) {
-    statusElement.textContent = "This post is not in the blog list.";
-  } else {
-    renderInlinePost(inlinePost);
-  }
-} else if (!sourceUrl) {
-  statusElement.textContent = "This post link is incomplete. Return to the blog and choose a post.";
 } else {
-  const source = postSources.find((post) => post.url === sourceUrl);
-  if (!source) {
-    statusElement.textContent = "This post is not in the blog list.";
-  } else if (getPostType(source) === "webpage") {
-    statusElement.textContent = "This link opens the original webpage from the blog list.";
+  initPostView();
+}
+
+async function initPostView() {
+  if (/\.github\.io$/i.test(window.location.hostname)) {
+    try {
+      const res = await fetch(
+        `https://raw.githubusercontent.com/asheekujjaman/asheekujjaman/main/posts.js?t=${Date.now()}`,
+        { cache: "no-store" }
+      );
+      if (res.ok) {
+        const fresh = parseRemotePostsJs(await res.text());
+        if (fresh) {
+          window.PORTFOLIO_POSTS = fresh;
+          postSources = getFilteredPosts(fresh);
+        }
+      }
+    } catch (error) {
+      // Fall back to bundled posts.js
+    }
+  }
+
+  if (postId) {
+    const inlinePost = postSources.find((post) => post.id === postId && typeof post.content === "string");
+    if (!inlinePost) {
+      statusElement.textContent = "This post is not in the blog list.";
+    } else {
+      renderInlinePost(inlinePost);
+    }
+  } else if (!sourceUrl) {
+    statusElement.textContent = "This post link is incomplete. Return to the blog and choose a post.";
   } else {
-    loadPost(source);
+    const source = postSources.find((post) => post.url === sourceUrl);
+    if (!source) {
+      statusElement.textContent = "This post is not in the blog list.";
+    } else if (getPostType(source) === "webpage") {
+      statusElement.textContent = "This link opens the original webpage from the blog list.";
+    } else {
+      loadPost(source);
+    }
   }
 }
 

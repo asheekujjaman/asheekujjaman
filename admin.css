@@ -563,6 +563,18 @@
   color: #ffb176;
 }
 
+.inline-token-link {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.inline-token-link:hover {
+  filter: brightness(1.15);
+}
+
 .admin-user-name {
   margin: 0 0 2px;
   font-weight: 600;

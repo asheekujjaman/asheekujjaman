@@ -59,15 +59,16 @@
     </header>
 
     <main class="admin-main section-wrap" id="main">
-      <!-- ============ First-Time Setup (Only shown when no encrypted login exists yet) ============ -->
+      <!-- ============ One-Time Cloud Setup (Only shown once until saved directly to GitHub) ============ -->
       <section class="admin-login" id="setup-view" aria-labelledby="setup-title" hidden>
         <div class="admin-card login-card">
-          <p class="section-label"><span>✳</span> FIRST-TIME ADMIN SETUP</p>
+          <p class="section-label"><span>✳</span> ONE-TIME ADMIN SETUP</p>
           <h1 id="setup-title">Set your <span>login.</span></h1>
           <p class="admin-muted">
-            Choose the <strong>Email</strong> and a separate <strong>Password</strong> you want to sign in with.
-            They will be encrypted with <strong>AES-256</strong> into <code>admin-vault.js</code>—neither your email
-            nor your password will be visible in the code.
+            Create your <strong>Email</strong> &amp; <strong>Password</strong> login and link GitHub once so posts publish
+            <strong>straight to your live website</strong> (not your local PC). Everything is encrypted with
+            <strong>AES-256</strong>—nothing is visible in code, and after this you will sign in with
+            <strong>only your Email and Password</strong>.
           </p>
 
           <form class="admin-form" id="setup-form" novalidate>
@@ -89,10 +90,31 @@
               <input id="setup-confirm" name="confirm" type="password" autocomplete="new-password" placeholder="Re-enter password" required />
             </div>
 
+            <div class="field">
+              <div class="editor-label-row">
+                <label for="setup-gh-key">One-time GitHub write key <b class="required" aria-hidden="true">*</b></label>
+                <a
+                  class="inline-token-link"
+                  href="https://github.com/settings/tokens/new?scopes=public_repo&description=Portfolio+Blog+Admin"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Get key in 1 click (pre-filled) ↗
+                </a>
+              </div>
+              <div class="input-with-action">
+                <input id="setup-gh-key" name="ghKey" type="password" autocomplete="off" spellcheck="false" placeholder="Click 'Get key in 1 click' → Generate token → Paste once" required />
+                <button class="input-action" type="button" data-toggle-password="setup-gh-key" aria-label="Show key">Show</button>
+              </div>
+              <span class="hint">
+                Needed only once so your browser can save posts directly to GitHub. It gets locked inside your Email &amp; Password vault—you never need to type it again.
+              </span>
+            </div>
+
             <p class="form-message" id="setup-message" role="alert" hidden></p>
 
             <button class="button button-primary button-block" type="submit" id="setup-button">
-              <span>Save encrypted login</span>
+              <span>Activate Email &amp; Password Login</span>
               <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 10h11m-4.5-4.5L15.5 10 11 14.5" /></svg>
             </button>
           </form>
@@ -105,7 +127,7 @@
           <p class="section-label"><span>✳</span> BLOG ADMIN</p>
           <h1 id="login-title">Welcome <span>back.</span></h1>
           <p class="admin-muted">
-            Sign in with your admin email and password to create, update, or remove blog posts.
+            Sign in with your admin email and password to publish, update, or remove posts on your live blog.
           </p>
 
           <form class="admin-form" id="login-form" novalidate>
@@ -144,7 +166,7 @@
             <div class="admin-avatar-badge" id="user-initial" aria-hidden="true">A</div>
             <div>
               <p class="admin-user-name" id="user-name">Signed in</p>
-              <p class="admin-muted small" id="storage-status">Changes save directly to posts.js</p>
+              <p class="admin-muted small" id="storage-status">Connected to GitHub · asheekujjaman/asheekujjaman</p>
             </div>
           </div>
           <div class="admin-topbar-actions">
@@ -184,10 +206,24 @@
                 <input id="cred-confirm" type="password" autocomplete="new-password" placeholder="Re-enter new password" required />
               </div>
             </div>
+            <div class="field">
+              <div class="editor-label-row">
+                <label for="cred-gh-key">Replace GitHub write key <span class="hint">(optional — leave blank to keep current)</span></label>
+                <a
+                  class="inline-token-link"
+                  href="https://github.com/settings/tokens/new?scopes=public_repo&description=Portfolio+Blog+Admin"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Generate new key ↗
+                </a>
+              </div>
+              <input id="cred-gh-key" type="password" autocomplete="off" spellcheck="false" placeholder="Leave blank to keep existing key" />
+            </div>
             <p class="form-message" id="credentials-message" role="alert" hidden></p>
             <div class="form-actions">
               <button class="button button-primary" type="submit" id="cred-save-button">
-                <span>Encrypt &amp; save new login</span>
+                <span>Encrypt &amp; save to GitHub</span>
               </button>
             </div>
           </form>
@@ -200,6 +236,9 @@
           <aside class="admin-card admin-sidebar" aria-labelledby="posts-heading">
             <div class="sidebar-head">
               <h2 id="posts-heading">Posts <span class="count" id="post-count">0</span></h2>
+              <button class="icon-button" type="button" id="refresh-button" aria-label="Reload posts from GitHub" title="Reload from GitHub">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6" /></svg>
+              </button>
             </div>
             <button class="button button-primary button-block" type="button" id="new-post-button">
               <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4.5v11M4.5 10h11" /></svg>

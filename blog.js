@@ -1,19 +1,54 @@
 const statusElement = document.querySelector("#blog-status");
 const postGrid = document.querySelector("#post-grid");
 const categoryFilter = document.querySelector("#category-filter");
-const postSources = (Array.isArray(window.PORTFOLIO_POSTS) ? window.PORTFOLIO_POSTS : []).filter(
-  (post) => post && !post.draft
-);
+let postSources = getFilteredPosts(window.PORTFOLIO_POSTS);
 let loadedPosts = [];
 
 categoryFilter.addEventListener("change", renderPosts);
 
 if (!window.DOMPurify || !window.marked || typeof window.marked.parse !== "function") {
   statusElement.textContent = "The blog viewer could not load. Check your internet connection and reload.";
-} else if (postSources.length === 0) {
-  statusElement.textContent = "No posts yet. Add a public GitHub file or webpage link and category in posts.js.";
 } else {
-  loadPosts();
+  initBlog();
+}
+
+function getFilteredPosts(list) {
+  return (Array.isArray(list) ? list : []).filter((post) => post && !post.draft);
+}
+
+function parseRemotePostsJs(text) {
+  const match = text.match(/window\.PORTFOLIO_POSTS\s*=\s*(\[[\s\S]*\])/);
+  if (!match) {
+    return null;
+  }
+  const parsed = new Function(`"use strict"; return (${match[1]});`)();
+  return Array.isArray(parsed) ? parsed : null;
+}
+
+async function initBlog() {
+  if (/\.github\.io$/i.test(window.location.hostname)) {
+    try {
+      const res = await fetch(
+        `https://raw.githubusercontent.com/asheekujjaman/asheekujjaman/main/posts.js?t=${Date.now()}`,
+        { cache: "no-store" }
+      );
+      if (res.ok) {
+        const fresh = parseRemotePostsJs(await res.text());
+        if (fresh) {
+          window.PORTFOLIO_POSTS = fresh;
+          postSources = getFilteredPosts(fresh);
+        }
+      }
+    } catch (error) {
+      // Fall back to bundled posts.js
+    }
+  }
+
+  if (postSources.length === 0) {
+    statusElement.textContent = "No posts yet. Open Manage posts to publish your first article.";
+  } else {
+    loadPosts();
+  }
 }
 
 async function loadPosts() {
