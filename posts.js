@@ -1,5 +1,14 @@
+// Blog posts shown on blog.html.
+// Managed via admin.html (encrypted Email & Password login).
 window.PORTFOLIO_POSTS = [
-  // Optional: add title: "Your headline" to any entry to override its automatic title.
+  {
+    id: "testpost",
+    title: "TestPost",
+    category: "Networking",
+    date: "2026-12-25",
+    excerpt: "Short Description",
+    content: "Test _Content _**Here **\n\n`code`\n\n```\nyour code here\n```",
+  },
   {
     url: "https://github.com/asheekujjaman/WindowsServer/blob/main/S2D-HyperV-Implementation-Guide.md",
     category: "Windows Server",
@@ -26,8 +35,7 @@ window.PORTFOLIO_POSTS = [
   },
   {
     url: "https://webkul.com/blog/what-is-smtp-and-working-of-the-smtp/",
+    title: "SMTP and its working",
     category: "Mail Server",
-      title: "SMTP and its working",
   },
-  
 ];
