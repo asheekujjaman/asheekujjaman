@@ -6,7 +6,7 @@ window.PORTFOLIO_POSTS = [
   },
   {
     url: "https://github.com/asheekujjaman/WindowsServer/blob/main/AD-CS-Implementation-Guide.md",
-    category: "Networking",
+    category: "Windows Server",
   },
   {
     url: "https://github.com/asheekujjaman/WindowsServer/blob/main/Active%20Directory%20Sites%20and%20Services%20Implementation%20Guide.md",
